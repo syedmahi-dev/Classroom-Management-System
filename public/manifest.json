@@ -1,0 +1,27 @@
+{
+  "name": "Classroom Management System",
+  "short_name": "Classroom",
+  "description": "Unified Student Portal & Class Management System. Powered by Syed Systems.",
+  "start_url": "/?source=pwa",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

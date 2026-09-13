@@ -1,0 +1,348 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+ 
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+ 
+    --primary: 171.4 82% 40%;
+    --primary-foreground: 210 40% 98%;
+ 
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+ 
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+ 
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+ 
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 171.4 82% 40%;
+ 
+    --radius: 0.75rem;
+
+    /* ── Light-mode layout tokens ── */
+    --shell-bg: #f1f5f9;
+    --body-text: #0f172a;
+    --sidebar-bg: rgba(255, 255, 255, 0.92);
+    --sidebar-border: rgba(0, 0, 0, 0.08);
+    --sidebar-mobile-bg: rgba(255, 255, 255, 0.98);
+    --sidebar-overlay-bg: rgba(0, 0, 0, 0.45);
+    --topbar-bg: rgba(255, 255, 255, 0.82);
+    --topbar-border: rgba(0, 0, 0, 0.07);
+    --nav-section-color: rgba(71, 85, 105, 0.75);
+    --nav-inactive-color: rgba(51, 65, 85, 0.85);
+    --nav-hover-bg: rgba(0, 0, 0, 0.04);
+    --nav-hover-color: #0f172a;
+    --nav-hover-border: rgba(0, 0, 0, 0.06);
+    --icon-muted: rgba(71, 85, 105, 0.7);
+    --icon-muted-border: rgba(0, 0, 0, 0.1);
+    --separator: rgba(0, 0, 0, 0.08);
+    --search-bg: rgba(0, 0, 0, 0.05);
+    --search-border: rgba(0, 0, 0, 0.1);
+    --search-text: #0f172a;
+    --search-focus-bg: rgba(0, 0, 0, 0.08);
+    --search-focus-border: rgba(34, 211, 238, 0.4);
+    --mobile-nav-bg: rgba(255, 255, 255, 0.92);
+    --mobile-nav-border: rgba(0, 0, 0, 0.07);
+    --mobile-popup-bg: rgba(255, 255, 255, 0.97);
+    --mobile-input-bg: rgba(0, 0, 0, 0.04);
+    --mobile-input-border: rgba(0, 0, 0, 0.1);
+    --mobile-input-text: #0f172a;
+    --profile-btn-bg: rgba(0, 0, 0, 0.04);
+    --profile-btn-border: rgba(0, 0, 0, 0.09);
+    --profile-username: #0f172a;
+    --profile-subrole: rgba(71, 85, 105, 0.7);
+    --profile-online-ring: rgba(255, 255, 255, 0.95);
+    --dropdown-bg: rgba(255, 255, 255, 0.97);
+    --dropdown-border: rgba(0, 0, 0, 0.08);
+    --dropdown-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    --dropdown-text: rgba(51, 65, 85, 0.85);
+    --dropdown-separator: rgba(0, 0, 0, 0.07);
+    --dropdown-toggle-off: rgba(0, 0, 0, 0.12);
+    --footer-border: rgba(0, 0, 0, 0.07);
+
+    /* ── Card / content tokens ── */
+    --card-bg: rgba(255, 255, 255, 0.82);
+    --card-border: rgba(0, 0, 0, 0.08);
+    --text-primary: #0f172a;
+    --text-secondary: rgba(51, 65, 85, 0.8);
+    --text-muted: rgba(71, 85, 105, 0.75);
+    --badge-neutral-bg: rgba(0, 0, 0, 0.05);
+    --badge-neutral-border: rgba(0, 0, 0, 0.08);
+    --badge-neutral-text: rgba(71, 85, 105, 0.8);
+    --icon-empty-bg: rgba(0, 0, 0, 0.04);
+    --icon-empty-border: rgba(0, 0, 0, 0.08);
+    --icon-empty-color: rgba(71, 85, 105, 0.6);
+    --empty-card-bg: rgba(0, 0, 0, 0.02);
+    --empty-card-border: rgba(0, 0, 0, 0.08);
+  }
+ 
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+ 
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+ 
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+ 
+    --primary: 171.4 82% 40%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+ 
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+ 
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+ 
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+ 
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+ 
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+
+    /* ── Dark-mode layout tokens ── */
+    --shell-bg: #000008;
+    --body-text: #f8fafc;
+    --sidebar-bg: rgba(0, 0, 5, 0.75);
+    --sidebar-border: rgba(255, 255, 255, 0.07);
+    --sidebar-mobile-bg: rgba(0, 0, 5, 0.92);
+    --sidebar-overlay-bg: rgba(0, 0, 0, 0.7);
+    --topbar-bg: rgba(0, 0, 0, 0.5);
+    --topbar-border: rgba(255, 255, 255, 0.06);
+    --nav-section-color: rgba(100, 116, 139, 0.8);
+    --nav-inactive-color: rgba(148, 163, 184, 0.8);
+    --nav-hover-bg: rgba(255, 255, 255, 0.04);
+    --nav-hover-color: #f8fafc;
+    --nav-hover-border: rgba(255, 255, 255, 0.06);
+    --icon-muted: rgba(148, 163, 184, 0.8);
+    --icon-muted-border: rgba(255, 255, 255, 0.08);
+    --separator: rgba(255, 255, 255, 0.07);
+    --search-bg: rgba(255, 255, 255, 0.04);
+    --search-border: rgba(255, 255, 255, 0.08);
+    --search-text: #f8fafc;
+    --search-focus-bg: rgba(255, 255, 255, 0.07);
+    --search-focus-border: rgba(34, 211, 238, 0.25);
+    --mobile-nav-bg: rgba(0, 0, 5, 0.88);
+    --mobile-nav-border: rgba(255, 255, 255, 0.07);
+    --mobile-popup-bg: rgba(0, 0, 5, 0.92);
+    --mobile-input-bg: rgba(255, 255, 255, 0.06);
+    --mobile-input-border: rgba(255, 255, 255, 0.1);
+    --mobile-input-text: #f8fafc;
+    --profile-btn-bg: rgba(255, 255, 255, 0.04);
+    --profile-btn-border: rgba(255, 255, 255, 0.08);
+    --profile-username: #f8fafc;
+    --profile-subrole: rgba(100, 116, 139, 0.7);
+    --profile-online-ring: rgba(0, 0, 5, 0.8);
+    --dropdown-bg: rgba(0, 0, 5, 0.92);
+    --dropdown-border: rgba(255, 255, 255, 0.08);
+    --dropdown-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    --dropdown-text: rgba(148, 163, 184, 0.8);
+    --dropdown-separator: rgba(255, 255, 255, 0.06);
+    --dropdown-toggle-off: rgba(255, 255, 255, 0.1);
+    --footer-border: rgba(255, 255, 255, 0.06);
+
+    /* ── Card / content tokens ── */
+    --card-bg: rgba(0, 0, 0, 0.55);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --text-primary: #f8fafc;
+    --text-secondary: rgba(148, 163, 184, 0.8);
+    --text-muted: rgba(100, 116, 139, 0.7);
+    --badge-neutral-bg: rgba(255, 255, 255, 0.04);
+    --badge-neutral-border: rgba(255, 255, 255, 0.06);
+    --badge-neutral-text: rgba(100, 116, 139, 0.8);
+    --icon-empty-bg: rgba(255, 255, 255, 0.04);
+    --icon-empty-border: rgba(255, 255, 255, 0.08);
+    --icon-empty-color: rgba(100, 116, 139, 0.6);
+    --empty-card-bg: rgba(0, 0, 0, 0.4);
+    --empty-card-border: rgba(255, 255, 255, 0.08);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+ 
+@layer base {
+  * {
+    border-color: theme('colors.slate.200');
+  }
+  .dark * {
+    border-color: theme('colors.slate.800');
+  }
+  body {
+    background-color: var(--shell-bg);
+    color: var(--body-text);
+    min-height: 100dvh;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+@layer utilities {
+  /* ─── Glass panel — adapts to light/dark ─── */
+  .glass {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .dark .glass {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .glass-dark {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-indigo-600 dark:from-brand-500 dark:to-indigo-400;
+  }
+
+  /* Dashboard "See All" hover — CSS-only, safe in Server Components */
+  .dash-see-all {
+    background: rgba(34, 211, 238, 0.06);
+  }
+  .dash-see-all:hover {
+    background: rgba(34, 211, 238, 0.14);
+  }
+
+  /* Reusable interactive card pattern — hover lift + cursor + will-change */
+  .card-interactive {
+    @apply hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 ease-smooth cursor-pointer will-change-transform;
+  }
+
+  /* Text balance for hero headings — prevents awkward line breaks */
+  .text-balance {
+    text-wrap: balance;
+  }
+  .bg-mesh {
+    background-color: #f1f5f9;
+    background-image: 
+      radial-gradient(at 20% 20%, hsla(210,100%,60%,0.04) 0, transparent 50%), 
+      radial-gradient(at 80% 10%, hsla(190,100%,60%,0.03) 0, transparent 50%),
+      radial-gradient(at 50% 80%, hsla(240,100%,60%,0.03) 0, transparent 50%);
+  }
+  .dark .bg-mesh {
+    background-color: #000008;
+    background-image: 
+      radial-gradient(at 20% 20%, hsla(240,100%,20%,0.08) 0, transparent 50%), 
+      radial-gradient(at 80% 10%, hsla(210,100%,20%,0.06) 0, transparent 50%),
+      radial-gradient(at 50% 80%, hsla(270,100%,20%,0.06) 0, transparent 50%);
+  }
+
+  /* Dot-grid pattern background for login */
+  .bg-dot-grid {
+    background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Will-change hints for animated elements */
+  .will-change-transform {
+    will-change: transform;
+  }
+  .will-change-opacity {
+    will-change: opacity;
+  }
+
+  /* Smooth hover card lift — compositor-only */
+  .hover-lift {
+    @apply transition-all duration-300 ease-smooth;
+  }
+  .hover-lift:hover {
+    @apply -translate-y-1 shadow-xl;
+  }
+
+  /* Focus-visible ring for keyboard nav */
+  .focus-ring {
+    @apply focus-visible:ring-2 focus-visible:ring-brand-500/50 focus-visible:outline-none;
+  }
+
+  /* Interaction feedback */
+  .press-scale {
+    @apply active:scale-[0.97] transition-transform duration-150;
+  }
+}
+
+/* ─── Accessibility: Respect reduced motion preference ─── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Mobile: Safe area insets for notched/curved devices ─── */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .mb-safe {
+    margin-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* ─── Mobile: Hide scrollbar but keep scrollable ─── */
+.scrollbar-hide {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Mobile: Prevent text size adjustment on orientation change ─── */
+html {
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* ─── Mobile: Smooth momentum scrolling on iOS ─── */
+.scroll-touch {
+  @supports (-webkit-overflow-scrolling: touch) {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ─── Mobile: Bottom nav spacer ─── */
+.has-bottom-nav {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* ─── Mobile: Tap highlight removal ─── */
+@media (pointer: coarse) {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+}

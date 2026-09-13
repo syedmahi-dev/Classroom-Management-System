@@ -1,0 +1,46 @@
+# SEO Robots Configuration for IPE-24 Classroom Portal
+# Last Updated: May 2026
+
+# Allow all crawlers to index the site
+User-agent: *
+Allow: /
+Allow: /announcements
+Allow: /routine
+Allow: /exams
+Allow: /resources
+Allow: /ai-assistant
+Allow: /study-groups
+Allow: /polls
+
+# Disallow private/admin areas
+Disallow: /admin/
+Disallow: /api/
+Disallow: /private/
+Disallow: /_next/
+Disallow: /static/
+Disallow: /dashboard/
+Disallow: /.env
+Disallow: /auth/
+
+# Crawl delay (optional - be respectful)
+Crawl-delay: 1
+
+# Sitemap location
+Sitemap: https://ipe24.syedsystems.dev/sitemap.xml
+Sitemap: https://ipe24.syedsystems.dev/sitemap-0.xml
+
+# Specific rules for major search engines (commented - uncomment if needed)
+# Google
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0
+
+# Bing
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 1
+
+# DuckDuckGo
+User-agent: DuckDuckBot
+Allow: /
+Crawl-delay: 1

@@ -1,0 +1,1 @@
+self.addEventListener("message",async e=>{if(e.data&&"INVALIDATE_CACHE"===e.data.type){let a=e.data.urls||[];for(let e of(await caches.keys())){let t=await caches.open(e);for(let e of a)for(let a of(await t.keys()))a.url.includes(e)&&await t.delete(a)}}});

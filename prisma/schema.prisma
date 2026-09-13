@@ -1,0 +1,460 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                    String                 @id @default(cuid())
+  email                 String                 @unique
+  name                  String
+  avatarUrl             String?
+  studentId             String?                @unique
+  phone                 String?
+  bio                   String?
+  nickname              String?
+  bloodGroup            String?
+  gender                String?
+  dob                   String?
+  lastLogin             DateTime?
+  passwordHash          String?
+  twoFactorSecret       String?
+  twoFactorEnabled      Boolean                @default(false)
+  role                  Role                   @default(student)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  accounts              Account[]
+  sessions              Session[]
+  announcements         Announcement[]
+  assignmentSubmissions AssignmentSubmission[]
+  fileUploads           FileUpload[]
+  notifications         Notification[]
+  pushTokens            PushToken[]
+  votes                 PollVote[]
+  auditActions          AuditLog[]
+  studyGroups           StudyGroupMember[]
+  sharedDriveFolders    SharedDriveFolder[]
+
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model StudentEnrollment {
+  id        String   @id @default(cuid())
+  studentId String   @unique
+  email     String   @unique
+  name      String
+  section   String?  @default("ALL")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([studentId])
+  @@map("student_enrollments")
+}
+
+model Course {
+  id            String               @id @default(cuid())
+  code          String               @unique
+  name          String
+  creditHours   Float
+  teacherName   String?
+  semester      Int
+  courseType    CourseType?
+  isActive      Boolean              @default(true)
+  createdAt     DateTime             @default(now())
+
+  announcements AnnouncementCourse[]
+  exams         Exam[]
+  fileUploads   FileUpload[]
+
+  @@map("courses")
+}
+
+model Announcement {
+  id          String               @id @default(cuid())
+  title       String
+  body        String
+  source      String?
+  type        AnnouncementType     @default(general)
+  isPublished Boolean              @default(false)
+  publishedAt DateTime?
+  authorId    String
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  author      User                 @relation(fields: [authorId], references: [id])
+  courses     AnnouncementCourse[]
+
+  @@index([authorId])
+  @@index([isPublished, publishedAt])
+  @@map("announcements")
+}
+
+model AnnouncementCourse {
+  announcementId String
+  courseId       String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  course         Course       @relation(fields: [courseId], references: [id])
+
+  @@id([announcementId, courseId])
+  @@map("announcement_courses")
+}
+
+model FileUpload {
+  id               String          @id @default(cuid())
+  name             String
+  driveId          String          @unique
+  driveUrl         String
+  downloadUrl      String?
+  mimeType         String
+  sizeBytes        BigInt
+  category         FileCategory    @default(other)
+  courseId         String?
+  uploadedById     String
+  connectedDriveId String?
+  folderName       String?
+  isHidden         Boolean         @default(false)
+  createdAt        DateTime        @default(now())
+
+  course           Course?         @relation(fields: [courseId], references: [id])
+  uploadedBy       User            @relation(fields: [uploadedById], references: [id])
+  connectedDrive   ConnectedDrive? @relation(fields: [connectedDriveId], references: [id])
+
+  @@index([courseId])
+  @@index([uploadedById])
+  @@map("file_uploads")
+}
+
+model Exam {
+  id               String                 @id @default(cuid())
+  title            String
+  description      String?
+  courseId         String
+  examDate         DateTime
+  duration         Int?
+  room             String?
+  syllabus         String?
+  type             ExamType               @default(EXAM)
+  instructions     String?
+  submissionLink   String?
+  submissionMethod String?
+  isActive         Boolean                @default(true)
+  archivedAt       DateTime?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  course           Course                 @relation(fields: [courseId], references: [id])
+  submissions      AssignmentSubmission[]
+
+  @@index([courseId])
+  @@index([examDate])
+  @@index([isActive, examDate])
+  @@map("exams")
+}
+
+model AssignmentSubmission {
+  id          String   @id @default(cuid())
+  examId      String
+  studentId   String
+  isSubmitted Boolean  @default(true)
+  submittedAt DateTime @default(now())
+
+  exam        Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student     User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([examId, studentId])
+  @@index([examId])
+  @@index([studentId])
+  @@map("assignment_submissions")
+}
+
+model Poll {
+  id          String     @id @default(cuid())
+  question    String
+  options     Json
+  isAnonymous Boolean    @default(true)
+  isClosed    Boolean    @default(false)
+  closesAt    DateTime?
+  createdById String
+  createdAt   DateTime   @default(now())
+
+  votes       PollVote[]
+
+  @@map("polls")
+}
+
+model PollVote {
+  id          String   @id @default(cuid())
+  pollId      String
+  userId      String
+  optionIndex Int
+  createdAt   DateTime @default(now())
+
+  poll        Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@unique([pollId, userId])
+  @@index([pollId])
+  @@index([userId])
+  @@map("poll_votes")
+}
+
+model StudyGroup {
+  id          String             @id @default(cuid())
+  title       String
+  courseCode  String?
+  description String?
+  maxMembers  Int                @default(5)
+  meetTime    String?
+  location    String?
+  isOpen      Boolean            @default(true)
+  targetGroup String             @default("ALL")
+  archivedAt  DateTime?
+  createdAt   DateTime           @default(now())
+
+  members     StudyGroupMember[]
+
+  @@map("study_groups")
+}
+
+model StudyGroupMember {
+  groupId  String
+  userId   String
+  isLeader Boolean    @default(false)
+  joinedAt DateTime   @default(now())
+
+  group    StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user     User       @relation(fields: [userId], references: [id])
+
+  @@id([groupId, userId])
+  @@map("study_group_members")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+model PushToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("push_tokens")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  targetType String
+  targetId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor      User     @relation(fields: [actorId], references: [id])
+
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model SystemConfig {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("system_configs")
+}
+
+model BaseRoutine {
+  id          String            @id @default(cuid())
+  courseCode  String
+  courseName  String?
+  dayOfWeek   String
+  startTime   String
+  endTime     String
+  room        String
+  teacher     String?
+  targetGroup String            @default("ALL")
+  weekParity  String            @default("ALL")
+  isLab       Boolean           @default(false)
+  semester    String?
+  archivedAt  DateTime?
+  createdAt   DateTime          @default(now())
+
+  overrides   RoutineOverride[]
+
+  @@map("base_routines")
+}
+
+model RoutineOverride {
+  id            String       @id @default(cuid())
+  baseRoutineId String?
+  date          DateTime
+  type          String
+  courseCode    String?
+  courseName    String?
+  startTime     String?
+  endTime       String?
+  room          String?
+  teacher       String?
+  targetGroup   String       @default("ALL")
+  weekParity    String       @default("ALL")
+  reason        String?
+  createdById   String
+  archivedAt    DateTime?
+  createdAt     DateTime     @default(now())
+
+  baseRoutine   BaseRoutine? @relation(fields: [baseRoutineId], references: [id])
+
+  @@map("routine_overrides")
+}
+
+model RoutineWeek {
+  id                String    @id @default(cuid())
+  calendarWeekStart DateTime  @unique
+  workingWeekNumber Int?
+  weekType          String?
+  isSkipped         Boolean   @default(false)
+  skippedReason     String?
+  markedById        String?
+  markedAt          DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([calendarWeekStart])
+  @@index([weekType])
+  @@map("routine_weeks")
+}
+
+model ConnectedDrive {
+  id           String       @id @default(cuid())
+  label        String
+  email        String
+  refreshToken String
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+
+  fileUploads  FileUpload[]
+
+  @@map("connected_drives")
+}
+
+model SharedDriveFolder {
+  id            String                 @id @default(cuid())
+  name          String
+  driveUrl      String                 @unique
+  driveFolderId String                 @unique
+  courseCode    String?
+  isActive      Boolean                @default(true)
+  addedById     String
+  createdAt     DateTime               @default(now())
+
+  addedBy       User                   @relation(fields: [addedById], references: [id])
+  subfolders    SharedDriveSubfolder[]
+
+  @@map("shared_drive_folders")
+}
+
+model SharedDriveSubfolder {
+  id            String            @id @default(cuid())
+  parentId      String
+  name          String
+  driveFolderId String            @unique
+  driveUrl      String
+  isHidden      Boolean           @default(false)
+  lastSyncedAt  DateTime?
+  createdAt     DateTime          @default(now())
+
+  parent        SharedDriveFolder @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@index([parentId])
+  @@map("shared_drive_subfolders")
+}
+
+enum Role {
+  student
+  admin
+  super_admin
+}
+
+enum AnnouncementType {
+  general
+  exam
+  file_update
+  routine_update
+  urgent
+  event
+  course_update
+}
+
+enum FileCategory {
+  lecture_notes
+  assignment
+  past_paper
+  syllabus
+  other
+  resource
+  software
+}
+
+enum ExamType {
+  EXAM
+  ASSIGNMENT
+}
+
+enum CourseType {
+  THEORY
+  LAB
+  SESSIONAL
+}
