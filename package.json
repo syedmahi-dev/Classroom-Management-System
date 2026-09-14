@@ -20,6 +20,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
+    "db:superadmin": "tsx scripts/create-super-admin.ts",
     "db:setup-sql": "node scripts/generate-setup-sql.mjs"
   },
   "dependencies": {
