@@ -2,6 +2,7 @@ import { auth } from '@/lib/auth'
 export const dynamic = 'force-dynamic'
 import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
+import { getAppSettings } from '@/lib/app-settings'
 import { getUnreadCount } from '@/actions/notifications'
 import { DashboardShell } from '@/components/layout/DashboardShell'
 import { RealtimeProvider } from '@/components/providers/RealtimeProvider'
@@ -25,6 +26,11 @@ export default async function StudentLayout({ children }: { children: React.Reac
 
   if (dbUser && dbUser.role !== session.user.role) {
     session.user.role = dbUser.role
+  }
+
+  // First sign-in of the super admin: finish Platform Setup before using the portal
+  if (session.user.role === 'super_admin' && !(await getAppSettings()).setupComplete) {
+    redirect('/admin/setup')
   }
 
   return (

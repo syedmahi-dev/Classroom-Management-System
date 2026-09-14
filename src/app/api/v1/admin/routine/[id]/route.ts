@@ -6,11 +6,12 @@ import { invalidateCachePattern } from '@/lib/cache'
 import { logAudit } from '@/lib/audit'
 import { publishChangeEvent } from '@/lib/publish-event'
 import { z } from 'zod'
+import { DAY_NAMES } from '@/lib/app-settings-defaults'
 
 const updateSchema = z.object({
   courseCode: z.string().min(1).max(20).optional(),
   courseName: z.string().max(200).optional(),
-  dayOfWeek: z.enum(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']).optional(),
+  dayOfWeek: z.enum(DAY_NAMES).optional(),
   startTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:MM format').optional(),
   endTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:MM format').optional(),
   room: z.string().min(1).max(50).optional(),

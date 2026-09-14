@@ -7,6 +7,7 @@ import { logAudit } from '@/lib/audit'
 import { etagResponse } from '@/lib/etag'
 import { publishChangeEvent } from '@/lib/publish-event'
 import { z } from 'zod'
+import { DAY_NAMES } from '@/lib/app-settings-defaults'
 
 const querySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -64,7 +65,7 @@ export async function GET(req: Request) {
 const createSchema = z.object({
   courseCode: z.string().min(1).max(20),
   courseName: z.string().max(200).optional(),
-  dayOfWeek: z.enum(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']),
+  dayOfWeek: z.enum(DAY_NAMES),
   startTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:MM format'),
   endTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:MM format'),
   room: z.string().min(1).max(50),

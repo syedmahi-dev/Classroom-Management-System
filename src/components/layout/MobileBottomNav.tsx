@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, Megaphone, Calendar, MessageCircle, User } from "lucide-react"
+import { LayoutDashboard, Megaphone, Calendar, User } from "lucide-react"
 import { FolderOpen } from "lucide-react"
 
 const MOBILE_NAV = [
@@ -15,19 +15,12 @@ const MOBILE_NAV = [
 
 import { preload } from 'swr'
 import { fetcher } from '@/lib/fetcher'
+import { getNextWorkingDate } from '@/lib/routine-logic'
+import { useAppSettings } from '@/components/providers/AppSettingsProvider'
 
-const getRoutineTodayDate = () => {
-  const now = new Date()
-  const day = now.getDay()
-  const targetDate = new Date(now)
-  if (day === 0) targetDate.setDate(targetDate.getDate() + 1)
-  else if (day === 6) targetDate.setDate(targetDate.getDate() + 2)
-  return `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`
-}
-
-const getApiRouteForHref = (href: string) => {
+const getApiRouteForHref = (href: string, workingDays: readonly string[]) => {
   switch (href) {
-    case '/routine': return `/api/v1/routine?week=${getRoutineTodayDate()}`
+    case '/routine': return `/api/v1/routine?week=${getNextWorkingDate(new Date(), workingDays).date}`
     case '/announcements': return '/api/v1/announcements?page=1&limit=20'
     case '/resources': return '/api/v1/files?page=1&limit=20'
     case '/exams': return '/api/v1/exams?page=1&limit=10'
@@ -47,6 +40,7 @@ const ADMIN_MOBILE_NAV = [
 
 export function MobileBottomNav({ role }: { role: string }) {
   const pathname = usePathname()
+  const { workingDays } = useAppSettings()
   const isAdminRole = role === "admin" || role === "super_admin"
   const links = isAdminRole ? ADMIN_MOBILE_NAV : MOBILE_NAV
 
@@ -60,7 +54,7 @@ export function MobileBottomNav({ role }: { role: string }) {
         borderTop: '1px solid var(--mobile-nav-border)',
       }}
     >
-      <div className={`grid ${isAdminRole ? 'grid-cols-6' : 'grid-cols-5'} items-center h-16 px-1 max-w-xl mx-auto`}>
+      <div className="grid grid-cols-5 items-center h-16 px-1 max-w-xl mx-auto">
         {links.map((link) => {
           const isActive =
             pathname === link.href ||
@@ -75,11 +69,11 @@ export function MobileBottomNav({ role }: { role: string }) {
               aria-current={isActive ? 'page' : undefined}
               className="flex flex-col items-center justify-center gap-0.5 min-h-[44px] py-1 px-1 rounded-xl transition-all duration-200 cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-500/40 focus-visible:outline-none"
               onTouchStart={() => {
-                const apiRoute = getApiRouteForHref(link.href)
+                const apiRoute = getApiRouteForHref(link.href, workingDays)
                 if (apiRoute) preload(apiRoute, fetcher)
               }}
               onMouseEnter={() => { // Also handle mouse hover for desktop simulation / iPads
-                const apiRoute = getApiRouteForHref(link.href)
+                const apiRoute = getApiRouteForHref(link.href, workingDays)
                 if (apiRoute) preload(apiRoute, fetcher)
               }}
             >

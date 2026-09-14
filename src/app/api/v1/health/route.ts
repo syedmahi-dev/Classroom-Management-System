@@ -21,7 +21,6 @@ export async function GET() {
       timestamp: new Date().toISOString(),
       hasSupabaseUrl: !!process.env.NEXT_PUBLIC_SUPABASE_URL,
       hasSupabaseKey: !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-      hasGeminiKey: !!process.env.GEMINI_API_KEY,
       dbStatus,
     },
     { status: 200 }

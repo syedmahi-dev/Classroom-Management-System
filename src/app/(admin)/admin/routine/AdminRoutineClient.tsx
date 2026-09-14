@@ -10,6 +10,8 @@ import { AdminModal } from '@/components/admin/AdminModal'
 import { AdminFormField } from '@/components/admin/AdminFormField'
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog'
 import { WeekManager } from '@/components/routine/WeekManager'
+import { useAppSettings } from '@/components/providers/AppSettingsProvider'
+import { getOrderedWorkingDays } from '@/lib/routine-logic'
 
 // ─── Types ───────────────────────────────────────────────────────────
 type BaseRoutine = {
@@ -45,7 +47,6 @@ type RoutineOverride = {
   createdAt: string
 }
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as const
 const GROUPS = [
   { value: 'ALL', label: 'All Students' },
   { value: 'ODD', label: 'Odd Group' },
@@ -80,6 +81,7 @@ type Course = { id: string; code: string; name: string }
 
 // ─── Component ───────────────────────────────────────────────────────
 export function AdminRoutineClient({ courses }: { courses: Course[] }) {
+  const workingDays = getOrderedWorkingDays(useAppSettings())
   const [activeTab, setActiveTab] = useState<'schedule' | 'overrides' | 'weeks'>('schedule')
 
   // ─── Base Schedule State ───────────────────────────────────────
@@ -92,7 +94,7 @@ export function AdminRoutineClient({ courses }: { courses: Course[] }) {
   // Base routine form state
   const [courseCode, setCourseCode] = useState('')
   const [courseName, setCourseName] = useState('')
-  const [dayOfWeek, setDayOfWeek] = useState<string>('Monday')
+  const [dayOfWeek, setDayOfWeek] = useState<string>(workingDays[0])
   const [startTime, setStartTime] = useState('')
   const [endTime, setEndTime] = useState('')
   const [room, setRoom] = useState('')
@@ -144,7 +146,7 @@ export function AdminRoutineClient({ courses }: { courses: Course[] }) {
     setEditRoutine(null)
     setCourseCode(courses[0]?.code || '')
     setCourseName(courses[0]?.name || '')
-    setDayOfWeek('Monday')
+    setDayOfWeek(workingDays[0])
     setStartTime(''); setEndTime(''); setRoom(''); setTeacher('')
     setTargetGroup('ALL'); setWeekParity('ALL'); setIsLab(false); setSemester('')
     setRoutineModalOpen(true)
@@ -450,7 +452,7 @@ export function AdminRoutineClient({ courses }: { courses: Course[] }) {
           <AdminFormField label="Course Name (Auto-filled)" type="text" value={courseName} onChange={setCourseName} placeholder="Engineering Drawing" />
         </div>
 
-        <AdminFormField label="Day of Week" required type="select" value={dayOfWeek} onChange={setDayOfWeek} options={DAYS.map(d => ({ value: d, label: d }))} />
+        <AdminFormField label="Day of Week" required type="select" value={dayOfWeek} onChange={setDayOfWeek} options={workingDays.map(d => ({ value: d, label: d }))} />
 
         <div className="grid grid-cols-2 gap-4">
           <AdminFormField label="Start Time" required type="text" value={startTime} onChange={setStartTime} placeholder="08:00" />

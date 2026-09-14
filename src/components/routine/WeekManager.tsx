@@ -13,6 +13,8 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { getWeekSpan } from '@/lib/routine-logic'
+import { useAppSettings } from '@/components/providers/AppSettingsProvider'
 
 type RoutineWeek = {
   id: string
@@ -24,11 +26,9 @@ type RoutineWeek = {
   markedAt: string | null
 }
 
-function getMonday(d: Date): Date {
+function getWeekStartLocal(d: Date, weekStartDay: number): Date {
   const date = new Date(d)
-  const day = date.getDay()
-  const diff = date.getDate() - day + (day === 0 ? -6 : 1)
-  date.setDate(diff)
+  date.setDate(date.getDate() - ((date.getDay() - weekStartDay + 7) % 7))
   date.setHours(0, 0, 0, 0)
   return date
 }
@@ -42,6 +42,8 @@ function formatDateFull(d: string | Date) {
 }
 
 export function WeekManager() {
+  const settings = useAppSettings()
+  const weekSpan = getWeekSpan(settings)
   const [weeks, setWeeks] = useState<RoutineWeek[]>([])
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
@@ -51,7 +53,7 @@ export function WeekManager() {
 
   // Show 8 weeks starting from 2 weeks ago
   const [rangeStart, setRangeStart] = useState(() => {
-    const d = getMonday(new Date())
+    const d = getWeekStartLocal(new Date(), settings.weekStartDay)
     d.setDate(d.getDate() - 14)
     return d
   })
@@ -130,7 +132,7 @@ export function WeekManager() {
   }
 
   // Build full week list (fill gaps with placeholder)
-  const currentMonday = getMonday(new Date())
+  const currentMonday = getWeekStartLocal(new Date(), settings.weekStartDay)
   const allWeeks: (RoutineWeek | { placeholder: true; calendarWeekStart: string })[] = []
   for (let i = 0; i < 10; i++) {
     const weekStart = new Date(rangeStart)
@@ -208,7 +210,7 @@ export function WeekManager() {
           {allWeeks.map((week) => {
             const weekStart = new Date(week.calendarWeekStart)
             const weekEnd = new Date(weekStart)
-            weekEnd.setDate(weekEnd.getDate() + 4)
+            weekEnd.setDate(weekEnd.getDate() + weekSpan)
             const isCurrentWeek = weekStart.toDateString() === currentMonday.toDateString()
             const isPast = weekStart < currentMonday && !isCurrentWeek
             const isPlaceholder = 'placeholder' in week

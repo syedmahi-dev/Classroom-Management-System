@@ -14,6 +14,9 @@ self.addEventListener('message', async (event) => {
       const cache = await caches.open(cacheName)
       
       for (const url of urlsToInvalidate) {
+        // Try to match and delete. We use ignoreSearch if needed,
+        // but exact match is preferred if the URL includes query params.
+        // We delete across all caches (api-critical-cache, api-general-cache, etc.)
         const requests = await cache.keys()
         
         for (const req of requests) {

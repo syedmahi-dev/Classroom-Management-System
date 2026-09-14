@@ -7,7 +7,6 @@ export type ChangeEvent =
   | { type: 'polls:changed' }
   | { type: 'files:changed'; courseId?: string }
   | { type: 'courses:changed' }
-  | { type: 'knowledge:changed' }
   | { type: 'notifications:changed'; userId: string }
 
 /**
@@ -20,8 +19,8 @@ export type ChangeEvent =
 export async function publishChangeEvent(event: ChangeEvent): Promise<void> {
   try {
     const channel = 'userId' in event
-      ? `ipe24:events:user:${event.userId}` // Targeted (one user)
-      : 'ipe24:events:global'               // Broadcast (all users)
+      ? `classroom:events:user:${event.userId}` // Targeted (one user)
+      : 'classroom:events:global'               // Broadcast (all users)
 
     await redis.publish(channel, JSON.stringify(event))
   } catch (err) {

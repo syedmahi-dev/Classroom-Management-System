@@ -1,19 +1,6 @@
 import { fetcher } from './fetcher'
 import { mutate } from 'swr'
-/**
- * Shared logic for calculating routine dates (Today and Next Monday logic)
- * Inlined to avoid circular dependencies and module factory failures.
- */
-function getRoutineDates() {
-  const now = new Date()
-  const day = now.getDay() // 0=Sun, 6=Sat
-  const showingUpcoming = day === 0 || day === 6
-  const targetDate = new Date(now)
-  if (day === 0) targetDate.setDate(targetDate.getDate() + 1)
-  else if (day === 6) targetDate.setDate(targetDate.getDate() + 2)
-  const formatted = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`
-  return { today: formatted, isUpcoming: showingUpcoming }
-}
+import { getNextWorkingDate } from './routine-logic'
 
 interface PrefetchEntry {
   key: string
@@ -40,11 +27,11 @@ const PREFETCH_MANIFEST: PrefetchEntry[] = [
   { key: '/api/v1/auth/security',                 url: '/api/v1/auth/security',                 critical: false, roles: ['student', 'admin', 'super_admin'] },
   { key: '/api/v1/study-groups?page=1&limit=20',  url: '/api/v1/study-groups?page=1&limit=20',  critical: false, roles: ['student', 'admin', 'super_admin'] },
 
+
   // ── Admin: Critical ───────────────────────────────────────────────────────────
   { key: '/api/v1/admin/dashboard/stats',         url: '/api/v1/admin/dashboard/stats',         critical: true,  roles: ['admin', 'super_admin'] },
   
   // ── Admin: Important ──────────────────────────────────────────────────────────
-  { key: '/api/v1/admin/branding',                url: '/api/v1/admin/branding',                critical: false, roles: ['super_admin'] },
   { key: '/api/v1/admin/announcements?page=1&limit=15', url: '/api/v1/admin/announcements?page=1&limit=15', critical: false, roles: ['admin', 'super_admin'] },
   { key: '/api/v1/admin/files?page=1&limit=15',         url: '/api/v1/admin/files?page=1&limit=15',         critical: false, roles: ['admin', 'super_admin'] },
   { key: '/api/v1/admin/exams?page=1&limit=15',         url: '/api/v1/admin/exams?page=1&limit=15',         critical: false, roles: ['admin', 'super_admin'] },
@@ -59,8 +46,8 @@ const PREFETCH_MANIFEST: PrefetchEntry[] = [
  * Called immediately after auth session is confirmed.
  * Fires all API requests in the manifest in chunks to avoid saturating connections.
  */
-export async function prefetchAll(role: string): Promise<void> {
-  const { today } = getRoutineDates()
+export async function prefetchAll(role: string, workingDays: readonly string[]): Promise<void> {
+  const today = getNextWorkingDate(new Date(), workingDays).date
 
   // Dynamic manifest construction to handle date-stale keys
   const roleManifest: PrefetchEntry[] = PREFETCH_MANIFEST.map(entry => {

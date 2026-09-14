@@ -1,0 +1,18 @@
+{
+  "functions": {
+    "src/app/api/**": {
+      "maxDuration": 30,
+      "memory": 1024
+    },
+    "src/app/api/cron/**": {
+      "maxDuration": 60
+    }
+  },
+
+  "crons": [
+    {
+      "path": "/api/cron/invalidate-cache",
+      "schedule": "0 5 * * *"
+    }
+  ]
+}

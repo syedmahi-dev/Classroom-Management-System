@@ -1,44 +1,48 @@
 export const dynamic = 'force-dynamic';
 import Link from 'next/link'
-import { AlertTriangle, ShieldX } from 'lucide-react'
+import { AlertTriangle, XCircle } from 'lucide-react'
+import { getAppSettings } from '@/lib/app-settings'
 import { SyedSystemsFooter } from '@/components/layout/SyedSystemsFooter'
 
 interface Props {
   searchParams: { [key: string]: string | string[] | undefined }
 }
 
-export default function AuthErrorPage({ searchParams }: Props) {
+export default async function AuthErrorPage({ searchParams }: Props) {
   const getParamStr = (val: string | string[] | undefined) => Array.isArray(val) ? val[0] : val
   const errorKey = getParamStr(searchParams?.error) || getParamStr(searchParams?.reason) || 'default'
+  const { allowedDomain } = await getAppSettings()
 
   const ERROR_MESSAGES: Record<string, { title: string; message: string }> = {
-    not_enrolled: {
-      title: 'Account Not Enrolled',
-      message: 'Your institutional email is not enrolled in the classroom roster yet. Please contact your Class Representative (CR) or Super Admin to request access.',
-    },
     domain: {
-      title: 'Domain Restriction',
-      message: 'Access is restricted to authorized institutional email domains. Please sign in with your official university email.',
+      title: 'Domain Mismatch',
+      message: allowedDomain
+        ? `Only users with @${allowedDomain} email addresses can access this portal. Please try signing in with your @${allowedDomain} Google account.`
+        : 'Your Google account is not allowed to access this portal.',
+    },
+    roster: {
+      title: 'Not on the Class List',
+      message: 'Your account has not been added to this portal yet. Ask your class representative to add your email on the Users page.',
     },
     AccessDenied: {
       title: 'Access Denied',
-      message: 'You do not have permission to access this portal or your sign-in was rejected.',
+      message: 'You do not have permission to access this resource or your sign-in was rejected.',
     },
     OAuthSignin: {
       title: 'OAuth Error',
-      message: 'There was a problem connecting to the Google OAuth provider. Please try again.',
+      message: 'There was a problem connecting to the OAuth provider. Please try again.',
     },
     OAuthCallback: {
       title: 'OAuth Callback Error',
-      message: 'There was a problem during authentication callback. Please try signing in again.',
+      message: 'There was a problem during the callback. Please try signing in again.',
     },
     EmailSignInError: {
       title: 'Sign In Error',
-      message: 'There was a problem with your sign-in. Please verify your email and try again.',
+      message: 'There was a problem with your sign in. Please check your email and try again.',
     },
     CredentialsSignin: {
       title: 'Invalid Credentials',
-      message: 'The email, password, or 2FA code provided is incorrect. Please check and try again.',
+      message: 'The email or 2FA code you provided could not be authenticated. Please check and try again.',
     },
     default: {
       title: 'Authentication Error',
@@ -49,43 +53,59 @@ export default function AuthErrorPage({ searchParams }: Props) {
   const currentError = ERROR_MESSAGES[errorKey] || ERROR_MESSAGES.default
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-slate-50 dark:bg-slate-950 px-4 py-8">
-      <div className="flex-1 flex items-center justify-center">
-        <div className="w-full max-w-md">
-          <div className="glass rounded-[2rem] shadow-2xl p-8 text-center border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80">
-            {/* Error Icon */}
-            <div className="mb-6 flex justify-center">
-              <div className="w-16 h-16 bg-red-100 dark:bg-red-950/40 rounded-full flex items-center justify-center border border-red-200 dark:border-red-900/50">
-                {errorKey === 'not_enrolled' ? (
-                  <ShieldX className="w-8 h-8 text-red-500" />
-                ) : (
-                  <AlertTriangle className="w-8 h-8 text-red-500" />
-                )}
-              </div>
-            </div>
-
-            {/* Error Title and Message */}
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2">
-              {currentError.title}
-            </h1>
-            <p className="text-slate-600 dark:text-slate-400 text-sm mb-6 leading-relaxed">
-              {currentError.message}
-            </p>
-
-            {/* Action Buttons */}
-            <div className="space-y-3">
-              <Link
-                href="/login"
-                className="w-full inline-block px-6 py-3 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-xl shadow-lg shadow-brand-500/20 transition-all hover:scale-[1.02] active:scale-95"
-              >
-                Back to Sign In
-              </Link>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 to-orange-100 px-4">
+      <div className="w-full max-w-md">
+        <div className="bg-white rounded-2xl shadow-xl p-8 text-center">
+          {/* Error Icon */}
+          <div className="mb-6 flex justify-center">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
+              <AlertTriangle className="w-8 h-8 text-red-500" />
             </div>
           </div>
-        </div>
-      </div>
 
-      <SyedSystemsFooter />
+          {/* Error Title and Message */}
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">{currentError.title}</h1>
+          <p className="text-gray-700 mb-6">
+            Sorry, there was an issue signing you in. Here's what happened:
+          </p>
+
+          <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+            <p className="text-sm text-red-800 flex items-start gap-2 text-left">
+              <XCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              {currentError.message}
+            </p>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="space-y-3 flex flex-col">
+            <Link
+              href="/login"
+              className="py-3 px-4 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 hover:-translate-y-0.5 transition-all cursor-pointer inline-block"
+            >
+              Try Signing In Again
+            </Link>
+            <Link
+              href="/"
+              className="py-3 px-4 border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 hover:-translate-y-0.5 transition-all cursor-pointer inline-block"
+            >
+              Go Home
+            </Link>
+          </div>
+
+          {/* Support Information */}
+          <div className="mt-8 pt-6 border-t border-gray-200">
+            <p className="text-sm text-gray-600">
+              <strong>Need help?</strong> Contact the Class Representative (CR) for assistance.
+            </p>
+            {allowedDomain && (
+              <p className="text-sm text-gray-500 mt-2">
+                Make sure you're using your official email address (username@{allowedDomain}).
+              </p>
+            )}
+          </div>
+        </div>
+        <SyedSystemsFooter className="mt-4" />
+      </div>
     </div>
   )
 }

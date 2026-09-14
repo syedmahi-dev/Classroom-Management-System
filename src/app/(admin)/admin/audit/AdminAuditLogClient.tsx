@@ -57,7 +57,7 @@ export function AdminAuditLogClient({ userRole }: { userRole: string }) {
         'Timestamp,Actor,Email,Action,Target Type,Target ID,Metadata',
         ...entries.map((e) => {
           const actorName = e.actor?.name?.trim() || 'Unknown'
-          const actorEmail = e.actor?.email?.trim() || 'unknown@iut-dhaka.edu'
+          const actorEmail = e.actor?.email?.trim() || 'unknown@example.com'
           const targetId = e.targetId ?? ''
           const timestamp = new Date(e.createdAt)
           const iso = Number.isNaN(timestamp.valueOf()) ? '' : timestamp.toISOString()
@@ -82,7 +82,7 @@ export function AdminAuditLogClient({ userRole }: { userRole: string }) {
       label: 'Actor',
       render: (item) => {
         const displayName = item.actor?.name?.trim() || 'Unknown'
-        const displayEmail = item.actor?.email?.trim() || 'unknown@iut-dhaka.edu'
+        const displayEmail = item.actor?.email?.trim() || 'unknown@example.com'
         const avatarInitial = displayName.charAt(0).toUpperCase()
 
         return (

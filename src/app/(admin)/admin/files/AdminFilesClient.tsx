@@ -12,7 +12,7 @@ import { ConfirmDialog } from '@/components/admin/ConfirmDialog'
 import { useUploadStore } from '@/lib/upload-store'
 import { formatBytes } from '@/lib/utils'
 
-type FileRecord = { id: string; name: string; driveId: string; driveUrl: string; downloadUrl: string | null; mimeType: string; sizeBytes: number | bigint | string; category: string; isHidden: boolean; courseId: string | null; course: { id: string; code: string; name: string } | null; uploadedBy: { id: string; name: string }; uploadSource?: string; createdAt: string }
+type FileRecord = { id: string; name: string; driveId: string; driveUrl: string; downloadUrl: string | null; mimeType: string; sizeBytes: number | bigint | string; category: string; isHidden: boolean; courseId: string | null; course: { id: string; code: string; name: string } | null; uploadedBy: { id: string; name: string }; createdAt: string }
 type Course = { id: string; code: string; name: string }
 type ConnectedDrive = { id: string; label: string; email: string }
 type SharedDrive = { id: string; name: string; driveUrl: string; courseCode: string | null; isActive: boolean; subfolders: { id: string; name: string; driveUrl: string; isHidden: boolean }[] }
@@ -22,7 +22,6 @@ const CAT_OPTIONS = [
   { value: 'past_paper', label: 'Past Paper' }, { value: 'syllabus', label: 'Syllabus' }, { value: 'other', label: 'Other' },
 ]
 const CAT_COLORS: Record<string, string> = { lecture_notes: 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300', assignment: 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300', past_paper: 'bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300', syllabus: 'bg-teal-100 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300', other: 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300' }
-const SRC_COLORS: Record<string, string> = { drive: 'bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300', web: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' }
 
 const fileIcon = (m: string) => m.includes('pdf') ? <FileText className="w-4 h-4 text-red-500" /> : m.includes('spreadsheet') ? <FileSpreadsheet className="w-4 h-4 text-green-500" /> : m.includes('image') ? <FileImage className="w-4 h-4 text-blue-500" /> : <File className="w-4 h-4 text-slate-400" />
 
@@ -30,7 +29,6 @@ export function AdminFilesClient({ courses, connectedDrives }: { courses: Course
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [filterCourse, setFilterCourse] = useState('')
-  const [filterSource, setFilterSource] = useState<string>('all')
   const [modalOpen, setModalOpen] = useState(false)
   const [deleteItem, setDeleteItem] = useState<FileRecord | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -57,7 +55,6 @@ export function AdminFilesClient({ courses, connectedDrives }: { courses: Course
   const fileParams = new URLSearchParams({ page: page.toString(), limit: '15' })
   if (search) fileParams.set('search', search)
   if (filterCourse) fileParams.set('courseId', filterCourse)
-  if (filterSource !== 'all') fileParams.set('source', filterSource)
   const { data: filesResult, isLoading: loading, mutate: mutateFiles } = useFetchAPI<{
     success: boolean; data: FileRecord[]; meta: { totalPages: number; total: number }
   }>(`/api/v1/admin/files?${fileParams}`)
@@ -205,7 +202,6 @@ export function AdminFilesClient({ courses, connectedDrives }: { courses: Course
     { key: 'name', label: 'File', render: (i) => <div className="flex items-center gap-3 max-w-xs">{fileIcon(i.mimeType)}<div className="min-w-0"><p className="font-bold text-slate-800 dark:text-slate-100 truncate">{i.name}</p><p className="text-[11px] text-slate-400 font-medium">{formatBytes(i.sizeBytes)}</p></div></div> },
     { key: 'course', label: 'Folder', hideOnMobile: true, render: (i) => i.course ? <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{i.course.code}</span> : <span className="text-xs font-bold text-slate-500">{CAT_OPTIONS.find(c => c.value === i.category)?.label || i.category}</span> },
     { key: 'category', label: 'Category', render: (i) => <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${CAT_COLORS[i.category] || CAT_COLORS.other}`}>{i.category.replace('_',' ')}</span> },
-    { key: 'uploadSource', label: 'Source', render: (i) => <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${SRC_COLORS[i.uploadSource || 'web']}`}>{i.uploadSource || 'web'}</span> },
     { key: 'visibility', label: 'Visible', render: (i) => <button onClick={(e) => { e.stopPropagation(); toggleHidden(i.id, i.isHidden) }} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" title={i.isHidden ? 'Hidden — click to show' : 'Visible — click to hide'}>{i.isHidden ? <EyeOff className="w-4 h-4 text-slate-400" /> : <Eye className="w-4 h-4 text-green-500" />}</button> },
   ]
 
@@ -236,11 +232,7 @@ export function AdminFilesClient({ courses, connectedDrives }: { courses: Course
             <div className="flex flex-wrap items-center gap-2">
               <select value={filterCourse} onChange={(e) => { setFilterCourse(e.target.value); setPage(1) }} className="px-4 py-3 bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold cursor-pointer outline-none">
                 <option value="">All Courses</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}
-              </select>
-              <select value={filterSource} onChange={(e) => { setFilterSource(e.target.value); setPage(1) }} className="px-4 py-3 bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold cursor-pointer outline-none">
-                <option value="all">All Sources</option><option value="bot">Bot</option><option value="web">Web</option>
-              </select>
-            </div>
+              </select>            </div>
           }
         />
       )}

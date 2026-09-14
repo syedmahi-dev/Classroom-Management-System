@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { authenticator } from "otplib";
 import QRCode from "qrcode";
+import { getAppSettings } from "@/lib/app-settings";
 
 export async function POST(req: Request) {
   try {
@@ -14,7 +15,8 @@ export async function POST(req: Request) {
 
     // Generate secret
     const secret = authenticator.generateSecret();
-    const otpauth = authenticator.keyuri(session.user.email!, "IPE-24 Classroom CMS", secret);
+    const { portalName } = await getAppSettings();
+    const otpauth = authenticator.keyuri(session.user.email!, portalName, secret);
     const qrCodeDataUrl = await QRCode.toDataURL(otpauth);
 
     // Save secret temporarily but don't configure it as fully enabled until verified

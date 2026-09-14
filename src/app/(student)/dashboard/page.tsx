@@ -12,22 +12,16 @@ import { RoutineWidget } from '@/components/routine/RoutineWidget'
 import { RevealOnScroll } from '@/components/animations/GSAPAnimations'
 import { Hand, Megaphone, Sparkles, Clock, AlertTriangle } from 'lucide-react'
 import { AnnouncementsList, ExamsList } from '@/components/dashboard/DashboardData'
-
-function getRoutineTodayDateStr() {
-  const now = new Date()
-  const day = now.getDay() // 0=Sun, 6=Sat
-  const targetDate = new Date(now)
-  if (day === 0) targetDate.setDate(targetDate.getDate() + 1)
-  else if (day === 6) targetDate.setDate(targetDate.getDate() + 2)
-  return `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`
-}
+import { getAppSettings } from '@/lib/app-settings'
+import { getNextWorkingDate } from '@/lib/routine-logic'
 
 export default async function DashboardPage() {
   const session = await auth() as any
   const userRole = session?.user?.role || 'student'
   const roleDisplay = userRole === 'super_admin' ? 'Super Admin' : userRole === 'admin' ? 'Class Representative' : 'Student'
 
-  const today = getRoutineTodayDateStr()
+  const settings = await getAppSettings()
+  const today = getNextWorkingDate(new Date(), settings.workingDays).date
   const routineData = await fetchRoutineDataInternal(session?.user?.studentId, today, undefined).catch((err) => {
     console.error('[Dashboard SSR] Failed to fetch routine:', err)
     return undefined
@@ -68,11 +62,11 @@ export default async function DashboardPage() {
                 className="text-[11px] font-medium px-3 py-1 rounded-full"
                 style={{ color: 'var(--badge-neutral-text)', background: 'var(--badge-neutral-bg)', border: '1px solid var(--badge-neutral-border)', fontFamily: 'var(--font-jetbrains-mono, monospace)' }}
               >
-                Class Portal
+                {settings.shortName}
               </span>
             </div>
             <h1 className="text-2xl md:text-5xl font-bold tracking-tight mb-1 md:mb-2" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-sora, sans-serif)' }}>
-              Good {getTimeOfDay()},{' '}
+              Good {getTimeOfDay(settings.timeZone)},{' '}
               <span style={{ background: 'linear-gradient(135deg, #818cf8, #22d3ee)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                 {session?.user?.name?.split(' ')?.[0] || 'Student'}
               </span>
@@ -133,9 +127,9 @@ export default async function DashboardPage() {
   )
 }
 
-function getTimeOfDay() {
+function getTimeOfDay(timeZone: string) {
   try {
-    const h = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: 'numeric', hour12: false }).format(new Date()))
+    const h = parseInt(new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', hour12: false }).format(new Date()))
     if (h < 12) return 'morning'
     if (h < 17) return 'afternoon'
     return 'evening'

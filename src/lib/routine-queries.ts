@@ -1,13 +1,16 @@
 import { prisma } from '@/lib/prisma'
 import { cacheResponse } from '@/lib/cache'
 import { 
-  getStudentGroup, 
-  getMonday, 
-  getDayName, 
-  getEffectiveWeekParity, 
-  matchesWeekParity, 
-  mergeRoutines 
+  getStudentGroup,
+  getWeekStart,
+  getOrderedWorkingDays,
+  getWeekSpan,
+  getDayName,
+  getEffectiveWeekParity,
+  matchesWeekParity,
+  mergeRoutines
 } from '@/lib/routine-logic'
+import { getAppSettings } from '@/lib/app-settings'
 
 /**
  * Look up the current week type (A or B) from the RoutineWeek table.
@@ -70,11 +73,14 @@ export async function fetchRoutineDataInternal(
   dateStr?: string,
   weekStr?: string
 ) {
-  const studentGroup = getStudentGroup(studentId)
+  const settings = await getAppSettings()
+  const workingDays = getOrderedWorkingDays(settings)
+  const studentGroup = getStudentGroup(studentId, settings.labGrouping)
   const groupFilter = studentGroup ? ['ALL', studentGroup] : ['ALL']
 
   const targetDate = new Date(dateStr || weekStr || new Date().toISOString())
-  const monday = weekStr ? getMonday(targetDate) : getMonday(targetDate)
+  // First day of the week (Monday unless changed in platform settings)
+  const monday = getWeekStart(targetDate, settings.weekStartDay)
   const mondayKey = monday.toISOString().slice(0, 10)
 
   // Cache key: unique per week or specific date + group
@@ -87,15 +93,14 @@ export async function fetchRoutineDataInternal(
     startDate.setUTCHours(0, 0, 0, 0)
     const endDate = weekStr ? new Date(monday) : new Date(targetDate)
     if (weekStr) {
-      endDate.setDate(endDate.getDate() + 4) // Monday to Friday
+      endDate.setDate(endDate.getDate() + getWeekSpan(settings)) // Week start to last working day
     }
     endDate.setUTCHours(23, 59, 59, 999)
 
     // Get days to query
     const days: string[] = []
     if (weekStr) {
-      const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
-      days.push(...dayNames)
+      days.push(...workingDays)
     } else {
       days.push(getDayName(targetDate))
     }
@@ -125,7 +130,7 @@ export async function fetchRoutineDataInternal(
 
     // Filter biweekly labs using the working-week derived parity
     const filteredRoutines = baseRoutines.filter(
-      (r) => matchesWeekParity(r, effectiveParity)
+      (r) => matchesWeekParity(r, effectiveParity, settings.weekRotation)
     )
 
     // Merge: build the final schedule
@@ -153,8 +158,7 @@ export async function fetchRoutineDataInternal(
       }))
 
     const finalSchedule = [...merged, ...makeups].sort((a, b) => {
-      const dayOrder = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
-      const dayDiff = dayOrder.indexOf(a.dayOfWeek) - dayOrder.indexOf(b.dayOfWeek)
+      const dayDiff = workingDays.indexOf(a.dayOfWeek as any) - workingDays.indexOf(b.dayOfWeek as any)
       if (dayDiff !== 0) return dayDiff
       return a.startTime.localeCompare(b.startTime)
     })

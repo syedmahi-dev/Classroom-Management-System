@@ -28,8 +28,8 @@ export async function GET(req: NextRequest) {
       // Use a separate Redis connection for pub/sub (required by Redis protocol)
       const subscriber = redis.duplicate()
       await subscriber.subscribe(
-        `ipe24:events:global`,          // Broadcast channel (all users)
-        `ipe24:events:user:${userId}`   // Targeted channel (this user only)
+        `classroom:events:global`,          // Broadcast channel (all users)
+        `classroom:events:user:${userId}`   // Targeted channel (this user only)
       )
 
       subscriber.on('message', (_channel: string, message: string) => {

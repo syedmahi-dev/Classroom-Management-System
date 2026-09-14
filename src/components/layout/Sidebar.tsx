@@ -3,17 +3,51 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef } from "react"
-import { LayoutDashboard, Calendar, CalendarClock, FolderOpen, FileText, BarChart2, Users, User, Megaphone, Upload, BookOpen, Vote, ScrollText, Settings, HardDrive, Palette } from "lucide-react"
+import { LayoutDashboard, Calendar, CalendarClock, FolderOpen, FileText, BarChart2, Users, User, Megaphone, Upload, BookOpen, Vote, ScrollText, Settings, HardDrive, X } from "lucide-react"
 import gsap from 'gsap'
 import Image from 'next/image'
 import { useTheme } from 'next-themes'
-import { STUDENT_NAV, ADMIN_NAV } from "@/config/navigation"
+import { useAppSettings } from '@/components/providers/AppSettingsProvider'
+
+const STUDENT_NAV = [
+  { href: '/dashboard',     label: 'Dashboard',      icon: 'LayoutDashboard' },
+  { href: '/announcements', label: 'Announcements',  icon: 'Megaphone' },
+  { href: '/routine',       label: 'Class Routine',  icon: 'Calendar' },
+  { href: '/resources',     label: 'Resources',      icon: 'FolderOpen' },
+  { href: '/exams',         label: 'Exams',          icon: 'FileText' },
+  { href: '/polls',         label: 'Polls',          icon: 'BarChart2' },
+  { href: '/study-groups',  label: 'Study Groups',   icon: 'Users' },
+  { href: '/profile',       label: 'Profile',        icon: 'User' },
+  { href: '/settings',      label: 'Settings',       icon: 'Settings' },
+]
+
+const ADMIN_NAV = [
+  { href: '/admin',                 label: 'Admin Dashboard', icon: 'LayoutDashboard', section: 'Admin' },
+  { href: '/admin/announcements',   label: 'Announcements',   icon: 'Megaphone', section: 'Admin' },
+  { href: '/admin/files',           label: 'Manage Files',    icon: 'Upload', section: 'Admin' },
+  { href: '/admin/exams',           label: 'Manage Exams',    icon: 'BookOpen', section: 'Admin' },
+  { href: '/admin/routine',         label: 'Manage Routine',  icon: 'CalendarClock', section: 'Admin' },
+  { href: '/admin/polls',           label: 'Manage Polls',    icon: 'Vote', section: 'Admin' },
+  { href: '/admin/courses',         label: 'Courses',         icon: 'FolderOpen', section: 'Admin' },
+  { href: '/admin/users',           label: 'Users & Roles',   icon: 'Users', section: 'Admin', superAdminOnly: true },
+  { href: '/admin/audit',           label: 'Audit Log',       icon: 'ScrollText', section: 'Admin', superAdminOnly: true },
+  { href: '/admin/setup',           label: 'Platform Setup',  icon: 'Settings', section: 'Admin', superAdminOnly: true },
+  { href: '/admin/drives',          label: 'Drives',          icon: 'HardDrive', section: 'Admin' },
+  { href: '/announcements',         label: 'View Announcements', icon: 'Megaphone', section: 'Student Access' },
+  { href: '/routine',               label: 'Class Routine',   icon: 'Calendar', section: 'Student Access' },
+  { href: '/resources',             label: 'Resources',       icon: 'FolderOpen', section: 'Student Access' },
+  { href: '/exams',                 label: 'My Exams',        icon: 'FileText', section: 'Student Access' },
+  { href: '/polls',                 label: 'Polls',           icon: 'BarChart2', section: 'Student Access' },
+  { href: '/study-groups',          label: 'Study Groups',    icon: 'Users', section: 'Student Access' },
+  { href: '/profile',               label: 'Profile',         icon: 'User', section: 'Personal' },
+  { href: '/settings',              label: 'Settings',        icon: 'Settings', section: 'Personal' },
+]
 
 const getIcon = (name: string) => {
   const icons: Record<string, any> = {
     LayoutDashboard, Calendar, CalendarClock, FolderOpen, FileText, 
-    BarChart2, Users, User, Megaphone, Upload, 
-    BookOpen, Vote, ScrollText, Settings, HardDrive, Palette
+    BarChart2, Users, User, Megaphone, Upload,
+    BookOpen, Vote, ScrollText, Settings, HardDrive
   }
   const IconComponent = icons[name]
   if (!IconComponent) return null
@@ -30,6 +64,7 @@ const CloseIcon = ({ className }: { className?: string }) => (
 
 export function Sidebar({ role, mobileOpen, onMobileClose }: { role: string; mobileOpen?: boolean; onMobileClose?: () => void }) {
   const pathname = usePathname()
+  const { shortName, logoUrl } = useAppSettings()
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme !== 'light'
   const links = role === "admin" || role === "super_admin" ? ADMIN_NAV : STUDENT_NAV
@@ -100,9 +135,9 @@ export function Sidebar({ role, mobileOpen, onMobileClose }: { role: string; mob
             style={{ boxShadow: '0 0 12px rgba(34,211,238,0.3)', background: '#fff' }}
           >
             <Image
-              src="/iut-logo.svg"
+              src={logoUrl}
               unoptimized
-              alt="IUT Logo"
+              alt={`${shortName} logo`}
               fill
               className="object-contain p-1"
               priority
@@ -113,7 +148,7 @@ export function Sidebar({ role, mobileOpen, onMobileClose }: { role: string; mob
               className="text-base md:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-tight"
               style={{ fontFamily: 'var(--font-sora, sans-serif)' }}
             >
-              IPE-24
+              {shortName}
             </h2>
             <div
               className="text-[10px] font-medium tracking-widest uppercase"
@@ -241,17 +276,14 @@ export function Sidebar({ role, mobileOpen, onMobileClose }: { role: string; mob
         className="h-14 flex items-center justify-between px-5 relative z-10 flex-shrink-0"
         style={{ borderTop: '1px solid var(--footer-border)' }}
       >
-        <a
-          href="https://syedsystems.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[11px] font-medium tracking-wide transition-colors hover:text-teal-400 flex items-center gap-1.5"
-          style={{ color: 'var(--nav-section-color)' }}
+        <span
+          className="text-[10px] font-medium uppercase tracking-widest"
+          style={{ color: 'var(--nav-section-color)', fontFamily: 'var(--font-jetbrains-mono, monospace)' }}
         >
-          <span>Made with ❤️ by Syed Systems</span>
-        </a>
+          Hunterlog2
+        </span>
         <div
-          className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0"
+          className="w-1.5 h-1.5 rounded-full animate-pulse"
           style={{ background: '#22d3ee', boxShadow: '0 0 8px rgba(34,211,238,0.8)' }}
           title="System Online"
         />

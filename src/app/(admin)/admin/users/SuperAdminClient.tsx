@@ -2,8 +2,8 @@
 
 import { useState, useRef } from 'react'
 import { toast } from 'sonner'
-import { addWhitelistedStudent, bulkEnrollStudents, changeUserRole } from './actions'
-import { Users, Shield, ShieldAlert, KeyRound, UserPlus, UploadCloud, FileSpreadsheet } from 'lucide-react'
+import { addWhitelistedStudent, changeUserRole } from './actions'
+import { Users, Shield, ShieldAlert, KeyRound, UserPlus } from 'lucide-react'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { AdminDataTable, Column } from '@/components/admin/AdminDataTable'
 import { AdminModal } from '@/components/admin/AdminModal'
@@ -32,12 +32,9 @@ const ROLE_LABELS: Record<string, string> = {
 export function SuperAdminClient({ initialUsers }: { initialUsers: DbUser[] }) {
   const [search, setSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
-  const [bulkModalOpen, setBulkModalOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [newEmail, setNewEmail] = useState('')
   const [newName, setNewName] = useState('')
-  const [newStudentId, setNewStudentId] = useState('')
-  const [bulkText, setBulkText] = useState('')
 
   const normalizedSearch = search.toLowerCase()
   const filteredUsers = initialUsers.filter((user) => {
@@ -49,7 +46,6 @@ export function SuperAdminClient({ initialUsers }: { initialUsers: DbUser[] }) {
   const openAddModal = () => {
     setNewEmail('')
     setNewName('')
-    setNewStudentId('')
     setModalOpen(true)
   }
 
@@ -62,36 +58,15 @@ export function SuperAdminClient({ initialUsers }: { initialUsers: DbUser[] }) {
       const formData = new FormData()
       formData.append('email', newEmail.trim())
       formData.append('name', newName.trim())
-      formData.append('studentId', newStudentId.trim())
       const res = await addWhitelistedStudent(formData)
       if (res.error) {
         toast.error(res.error)
       } else {
-        toast.success('Student enrolled in roster successfully!')
+        toast.success('Student whitelisted successfully!')
         setModalOpen(false)
       }
     } catch {
-      toast.error('Failed to enroll student')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  const handleBulkEnroll = async () => {
-    if (!bulkText.trim()) { toast.error('Please paste roster lines or CSV data.'); return }
-
-    setSubmitting(true)
-    try {
-      const res = await bulkEnrollStudents(bulkText)
-      if (res.error) {
-        toast.error(res.error)
-      } else {
-        toast.success(`Successfully enrolled ${res.count} students!`)
-        setBulkModalOpen(false)
-        setBulkText('')
-      }
-    } catch {
-      toast.error('Failed to process bulk enrollment')
+      toast.error('Failed to add student')
     } finally {
       setSubmitting(false)
     }
@@ -113,7 +88,7 @@ export function SuperAdminClient({ initialUsers }: { initialUsers: DbUser[] }) {
       label: 'User',
       render: (user) => {
         const displayName = user.name?.trim() || 'Unnamed User'
-        const displayEmail = user.email?.trim() || 'unknown@iut-dhaka.edu'
+        const displayEmail = user.email?.trim() || 'unknown@example.com'
         const avatarInitial = displayName.charAt(0).toUpperCase()
 
         return (
@@ -239,33 +214,24 @@ export function SuperAdminClient({ initialUsers }: { initialUsers: DbUser[] }) {
           )
         )}
         filterBar={
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setBulkModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl border border-slate-200 dark:border-slate-700 active:scale-95 transition-all whitespace-nowrap text-sm"
-            >
-              <FileSpreadsheet className="w-4 h-4 text-brand-500" />
-              Bulk Roster Import
-            </button>
-            <button
-              onClick={openAddModal}
-              className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold rounded-xl shadow-lg shadow-amber-500/25 hover:shadow-xl hover:shadow-amber-500/40 hover:-translate-y-0.5 active:scale-95 transition-all whitespace-nowrap text-sm"
-            >
-              <UserPlus className="w-4 h-4" />
-              Enroll Student
-            </button>
-          </div>
+          <button
+            onClick={openAddModal}
+            className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold rounded-xl shadow-lg shadow-amber-500/25 hover:shadow-xl hover:shadow-amber-500/40 hover:-translate-y-0.5 active:scale-95 transition-all whitespace-nowrap"
+          >
+            <UserPlus className="w-4 h-4" />
+            Add Student
+          </button>
         }
       />
 
-      {/* Add Single Student Modal */}
+      {/* Add Student Modal */}
       <AdminModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title="Enroll Student in Roster"
-        description="Pre-enroll a student to grant Google Sign-In access. Students must be enrolled in the roster to log in."
+        title="Whitelist Student"
+        description="Add a student to allow Google Sign-In access. Only whitelisted users can log in."
         onSubmit={handleAddStudent}
-        submitLabel="Enroll Student"
+        submitLabel="Whitelist User"
         submitLoading={submitting}
         submitDisabled={!newEmail || !newName}
         maxWidth="max-w-lg"
@@ -273,10 +239,10 @@ export function SuperAdminClient({ initialUsers }: { initialUsers: DbUser[] }) {
         <div className="space-y-5">
           <AdminFormField
             type="email"
-            label="Institutional Email"
+            label="Student Email"
             value={newEmail}
             onChange={setNewEmail}
-            placeholder="student@university.edu"
+            placeholder="student@example.com"
             required
           />
           <AdminFormField
@@ -284,55 +250,14 @@ export function SuperAdminClient({ initialUsers }: { initialUsers: DbUser[] }) {
             label="Full Name"
             value={newName}
             onChange={setNewName}
-            placeholder="e.g. John Doe"
+            placeholder="e.g. Md. Ahmed Khan"
             required
           />
-          <AdminFormField
-            type="text"
-            label="Student ID (Optional)"
-            value={newStudentId}
-            onChange={setNewStudentId}
-            placeholder="e.g. 2026001"
-          />
-          <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-500/30 flex items-start gap-3">
+          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200/60 flex items-start gap-3">
             <Shield className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
-            <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium leading-relaxed">
-              Enrolled students can immediately sign in via Google OAuth. Default role is <strong>Student</strong>.
+            <p className="text-[11px] text-amber-700 font-medium leading-relaxed">
+              When roster mode is on in <strong>Platform Setup</strong>, only users added to this whitelist can sign in with their Google accounts. Students are added with the <strong>Student</strong> role by default.
             </p>
-          </div>
-        </div>
-      </AdminModal>
-
-      {/* Bulk Roster Import Modal */}
-      <AdminModal
-        open={bulkModalOpen}
-        onClose={() => setBulkModalOpen(false)}
-        title="Bulk Roster Import (CSV / List)"
-        description="Paste multiple lines to pre-enroll an entire batch at once."
-        onSubmit={handleBulkEnroll}
-        submitLabel="Import Roster"
-        submitLoading={submitting}
-        submitDisabled={!bulkText.trim()}
-        maxWidth="max-w-xl"
-      >
-        <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-              Paste Student Data (One per line)
-            </label>
-            <textarea
-              rows={8}
-              value={bulkText}
-              onChange={(e) => setBulkText(e.target.value)}
-              placeholder={`Accepts formats:\nstudent@university.edu\n2026001, student@university.edu\n2026001, John Doe, student@university.edu, A`}
-              className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none"
-            />
-          </div>
-          <div className="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
-            <p className="font-semibold text-slate-800 dark:text-slate-200">Supported Line Formats:</p>
-            <p>1. <code>email@domain.com</code></p>
-            <p>2. <code>studentId, email@domain.com</code></p>
-            <p>3. <code>studentId, Full Name, email@domain.com, Section</code></p>
           </div>
         </div>
       </AdminModal>

@@ -90,9 +90,7 @@ export async function POST(req: Request) {
     const parsed = createSchema.safeParse(body)
     if (!parsed.success) return ERRORS.VALIDATION(parsed.error.errors[0]?.message || 'Invalid data')
 
-    const { title, body: content, type: manualType, isPublished, courseIds: manualCourseIds } = parsed.data
-
-    const finalType = manualType
+    const { title, body: content, type: finalType, isPublished, courseIds: manualCourseIds } = parsed.data
     const finalCourseIds = manualCourseIds || []
 
     const announcement = await prisma.announcement.create({

@@ -1,5 +1,5 @@
-import IPE24PageLoader from '@/components/animations/IPE24PageLoader'
+import PageLoader from '@/components/animations/PageLoader'
 
 export default function DashboardLoading() {
-  return <IPE24PageLoader />
+  return <PageLoader />
 }

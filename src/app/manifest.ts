@@ -1,10 +1,15 @@
 import type { MetadataRoute } from 'next'
+import { getAppSettings } from '@/lib/app-settings'
 
-export default function manifest(): MetadataRoute.Manifest {
+export const dynamic = 'force-dynamic'
+
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const { portalName, shortName, institutionName } = await getAppSettings()
+
   return {
-    name: 'IPE-24 Class Portal',
-    short_name: 'IPE-24',
-    description: 'Class portal for IPE-24 batch, IUT',
+    name: portalName,
+    short_name: shortName,
+    description: `Class portal${institutionName ? ` for ${institutionName}` : ''}`,
     start_url: '/dashboard',
     display: 'standalone',
     orientation: 'portrait',

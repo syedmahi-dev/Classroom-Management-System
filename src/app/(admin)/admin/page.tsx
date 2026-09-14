@@ -1,7 +1,7 @@
 'use client'
 
 import { useSession } from 'next-auth/react'
-import { BarChart3, Users, Megaphone, FolderOpen, ClipboardList, Vote, ScrollText, Settings, Shield, Sparkles, Loader2, Palette, HardDrive } from 'lucide-react'
+import { BarChart3, Users, Megaphone, FolderOpen, ClipboardList, Vote, ScrollText, Settings, Shield, Sparkles, Loader2 } from 'lucide-react'
 import { useFetchAPI } from '@/lib/fetcher'
 
 const AdminSkeleton = () => (
@@ -51,11 +51,10 @@ export default function AdminPage() {
   ]
 
   const superActions = [
-    { href: '/admin/branding', label: 'Visual Branding', icon: Palette, color: 'from-pink-500 to-rose-500' },
-    { href: '/admin/users', label: 'Users & Roster', icon: Users, color: 'from-amber-500 to-orange-500' },
-    { href: '/admin/drives', label: 'Connected Drives', icon: HardDrive, color: 'from-teal-500 to-cyan-500' },
+    { href: '/admin/users', label: 'Manage Users', icon: Users, color: 'from-amber-500 to-orange-500' },
     { href: '/admin/audit', label: 'Audit Log', icon: ScrollText, color: 'from-slate-600 to-slate-800' },
-    { href: '/admin/settings', label: 'System Settings', icon: Settings, color: 'from-indigo-500 to-purple-600' },
+    { href: '/admin/setup', label: 'Platform Setup', icon: Sparkles, color: 'from-cyan-500 to-blue-600' },
+    { href: '/settings', label: 'Settings', icon: Settings, color: 'from-indigo-500 to-purple-600' },
   ]
 
   const quickActions = isSuper ? [...crActions, ...superActions] : crActions

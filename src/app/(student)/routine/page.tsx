@@ -4,10 +4,15 @@ import { useMemo, useState } from 'react'
 import { useFetchAPI } from '@/lib/fetcher'
 import { Calendar, Clock, Loader2, MapPin, Sparkles, AlertTriangle, Plus as PlusIcon, RefreshCw, FlaskConical, Users2, SkipForward } from 'lucide-react'
 import { WeekTypeIndicator } from '@/components/routine/WeekTypeIndicator'
+import { useAppSettings } from '@/components/providers/AppSettingsProvider'
+import { getNextWorkingDate, getOrderedWorkingDays } from '@/lib/routine-logic'
 
-const RoutineSkeleton = () => (
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6 animate-pulse">
-    {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'].map((day) => (
+// Full class names so Tailwind keeps them; one column per working day on large screens
+const LG_COLS: Record<number, string> = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6', 7: 'lg:grid-cols-7' }
+
+const RoutineSkeleton = ({ days }: { days: string[] }) => (
+  <div className={`grid grid-cols-1 sm:grid-cols-2 ${LG_COLS[days.length]} gap-4 md:gap-6 animate-pulse`}>
+    {days.map((day) => (
       <div key={day} className="glass rounded-2xl md:rounded-[2rem] overflow-hidden flex flex-col bg-slate-200/50 dark:bg-slate-800/50">
         <div className="p-4 bg-slate-300/50 dark:bg-slate-700/50 h-[52px]" />
         <div className="p-4 space-y-4">
@@ -57,19 +62,11 @@ const groupLabel: Record<string, string> = {
   EVEN: 'Group 1 (Even)',
 }
 
-function getRoutineDates() {
-  const now = new Date()
-  const day = now.getDay() // 0=Sun, 6=Sat
-  const showingUpcoming = day === 0 || day === 6
-  const targetDate = new Date(now)
-  if (day === 0) targetDate.setDate(targetDate.getDate() + 1)
-  else if (day === 6) targetDate.setDate(targetDate.getDate() + 2)
-  const formatted = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`
-  return { today: formatted, isUpcoming: showingUpcoming }
-}
  
  export default function RoutinePage() {
-   const { today: target, isUpcoming: isUpcomingWeek } = getRoutineDates()
+   const settings = useAppSettings()
+  const days = getOrderedWorkingDays(settings)
+  const { date: target, isUpcoming: isUpcomingWeek } = getNextWorkingDate(new Date(), settings.workingDays)
  
    // ── SWR: auto-fetches routine for the computed target week ──
    const { data: result, isLoading: loading, error: swrError } = useFetchAPI<{
@@ -85,7 +82,6 @@ function getRoutineDates() {
   const isSkippedWeek = result?.meta?.isSkippedWeek || false
   const error = swrError ? (swrError.message || 'Network error') : null
 
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
   const currentDay = new Date().toLocaleDateString('en-US', { weekday: 'long' })
 
   return (
@@ -146,12 +142,12 @@ function getRoutineDates() {
         </div>
       </div>
 
-      {loading && <RoutineSkeleton />}
+      {loading && <RoutineSkeleton days={days} />}
 
       {error && <div className="text-center p-6 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 rounded-[2rem] font-bold">{error}</div>}
 
       {!loading && !error && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
+        <div className={`grid grid-cols-1 sm:grid-cols-2 ${LG_COLS[days.length]} gap-4 md:gap-6`}>
           {days.map(dayLabel => {
             const dayClasses = routines.filter((r) => r.dayOfWeek === dayLabel)
             const isToday = currentDay === dayLabel

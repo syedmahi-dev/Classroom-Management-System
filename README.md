@@ -1,130 +1,49 @@
 # Classroom Management System
 
-An open-source, production-ready classroom management portal built for university cohorts, academic departments, and Class Representatives (CRs).
+An open-source class portal for university batches and their class representatives (CRs). It covers the live class routine with odd/even lab weeks, announcements, exams and assignments, Google Drive course files, polls, study groups and push notifications. Students can install it on their phones like an app.
 
-Designed to streamline class communication, daily schedule tracking, exam countdowns, course resource distribution, and instant push notifications—all deployable for free on serverless infrastructure.
-
----
-
-## Key Features
-
-- **Academic Routine & Timetable Engine**:
-  - Supports Odd/Even week parity, laboratory blocks, and split section schedules.
-  - Live status ticker highlighting the active class, upcoming periods, and room numbers.
-  - One-click daily rescheduling overrides for Class Representatives (reschedule, cancel, swap rooms, shift times).
-- **Centralized Announcements & Push Notifications**:
-  - Urgent broadcast banners with priority levels and course tags.
-  - Native Progressive Web App (PWA) push notifications delivered to student smartphones via Firebase Cloud Messaging (FCM).
-- **Zero-Cost Google Drive Cloud Storage**:
-  - Connects directly to Google Drive via Drive API v3 for unlimited lecture slide, past paper, and lab manual storage.
-  - Direct streaming uploads and downloads without buffering on server disks.
-  - One-click shared Google Drive folder sync and subfolder indexing.
-- **Exams, Quizzes & Assignment Tracker**:
-  - Live countdown timers to quizzes, midterms, and final exam deadlines.
-  - Syllabus coverage breakdown, venue information, and student checklist tracking.
-- **Security & Enrollment Gatekeeper**:
-  - Integrated with NextAuth v5 supporting Google OAuth 2.0 and Credentials with TOTP 2FA.
-  - Pre-configured Student Enrollment Roster gatekeeper that restricts access to verified students even within institutional domains.
-  - Bulk CSV student roster import for fast semester onboarding.
-- **Visual Branding & Identity Suite**:
-  - In-app customization of institution name, batch code, department name, university crest, and department logo.
-  - Changes are stored dynamically in the database and applied instantly across the entire portal without code rebuilds.
-- **Progressive Web App (PWA)**:
-  - Installable directly on Android, iOS, Windows, and macOS with native app icons and offline capability.
+You can deploy your own copy for free without writing any code. Fork the repo, create a Supabase database, deploy to Vercel, sign in, and finish the setup in your browser.
 
 ---
 
-## Technology Stack
+## Features
 
-- **Framework**: Next.js 14 (App Router, Server Actions, Route Handlers)
-- **Language**: TypeScript (Strict Mode)
-- **Database & ORM**: PostgreSQL with Prisma ORM
-- **Authentication**: NextAuth.js v5 (Google OAuth 2.0, Credentials, TOTP 2FA via otplib)
-- **Styling**: Tailwind CSS, Lucide Icons, Glassmorphism UI
-- **Storage**: Google Drive API v3 (streaming cloud storage)
-- **Notifications**: Firebase Cloud Messaging (Web Push / Service Worker)
-- **Caching**: Upstash Redis (REST) / In-memory LRU fallback
+- **Class routine**: a weekly timetable with lab groups, alternating Type A / Type B weeks and skipped (holiday) weeks. Admins can also post one-off changes (cancelled classes, makeup classes, room changes and time changes), and students see them immediately.
+- **Announcements**: categorized notices with course tags, in-app notifications and browser push notifications.
+- **Exams & assignments**: countdowns, syllabus, venue and submission links, plus a per-student submission checklist.
+- **Course resources**: files stored in Google Drive and organized by course and category, with shared Drive folder sync.
+- **Polls & study groups**: anonymous class polls and course-based study groups.
+- **Roles**: students, admins (class representatives) and one super admin. Every admin action is written to an audit log.
+- **Platform Setup**: the super admin controls branding, sign-in rules and routine rules from the admin panel.
+- **Installable app (PWA)**: works on Android, iOS and desktop, and opens recently viewed pages offline.
 
----
+## Deploy your own (about 30 minutes)
 
-## Documentation Index
+1. **Fork** this repository on GitHub.
+2. **Create a Supabase project** and run [`supabase/setup.sql`](./supabase/setup.sql) in its SQL Editor.
+3. **Create a Google OAuth client** so students can sign in with Google.
+4. **Import your fork into Vercel** and add the environment variables from [`.env.example`](./.env.example).
+5. **Sign in** with the email you set as `SUPER_ADMIN_EMAIL`. The **Platform Setup** page opens automatically; enter your class name, sign-in rules and routine rules there.
 
-Comprehensive guides for every aspect of configuring, deploying, and maintaining the system are available in the [docs/](./docs) directory:
+The full step-by-step guide is in **[docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)**.
 
-| Guide | Description |
+## Documentation
+
+| Guide | What it covers |
 |---|---|
-| [Vercel Deployment Guide](./docs/DEPLOYMENT_VERCEL.md) | Step-by-step deployment on Vercel and Supabase ($0/month hosting stack) |
-| [Database Setup Guide](./docs/DATABASE_SETUP.md) | PostgreSQL provisioning, Supabase connection pooling, migrations, and seeding |
-| [Database Schema Architecture](./docs/DATABASE_SCHEMA.md) | Entity-relationship diagram, table definitions, columns, enums, and indexes |
-| [Google Authentication Guide](./docs/GOOGLE_AUTH_SETUP.md) | Setting up Google Cloud OAuth 2.0, authorized redirect URIs, and domain filters |
-| [Push Notifications Guide](./docs/PUSH_NOTIFICATIONS_SETUP.md) | Firebase Cloud Messaging configuration, VAPID keys, and mobile device delivery |
-| [Google Drive Storage Guide](./docs/GOOGLE_DRIVE_SETUP.md) | Google Drive API integration, connecting storage accounts, and folder syncing |
-| [Branding & Student Roster Guide](./docs/BRANDING_AND_ROSTER_GUIDE.md) | Visual identity customization and bulk student enrollment via CSV |
-| [Local Development Guide](./docs/LOCAL_DEVELOPMENT.md) | Local environment setup, dependencies, development server, and commands |
-| [Environment Variables Reference](./docs/ENVIRONMENT_VARIABLES.md) | Exhaustive reference table of all configuration parameters |
+| [Deployment](./docs/DEPLOYMENT.md) | Fork → Supabase → Google OAuth → Vercel → first sign-in, with troubleshooting |
+| [Configuration](./docs/CONFIGURATION.md) | Every environment variable, and every Platform Setup option |
+| [How it works](./docs/HOW_IT_WORKS.md) | Roles, sign-in, the routine engine, notifications, files, caching, project layout |
+| [Database](./docs/DATABASE.md) | Tables, relationships, and how to change the schema |
+| [Google Drive](./docs/GOOGLE_DRIVE.md) | Optional: storing course files in Google Drive |
+| [Push notifications](./docs/PUSH_NOTIFICATIONS.md) | Optional: phone and browser notifications with Firebase |
+| [Local development](./docs/LOCAL_DEVELOPMENT.md) | Running the project on your computer and running the tests |
 
----
+## Tech stack
 
-## Quick Start (Local Setup)
+Next.js 14 (App Router) · TypeScript · Prisma · PostgreSQL on Supabase · NextAuth v5 (Google sign-in, plus password and TOTP 2FA for admins) · Tailwind CSS · GSAP and Three.js · Google Drive API · Firebase Cloud Messaging · Upstash Redis (optional)
 
-1. **Clone the repository**:
-   ```bash
-   git clone <repository-url>
-   cd Classroom-Management-System
-   ```
+## License
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Configure environment variables**:
-   ```bash
-   cp .env.example .env
-   ```
-   Provide your `DATABASE_URL`, `NEXTAUTH_SECRET`, `SUPER_ADMIN_EMAIL`, and Google OAuth credentials in `.env`.
-
-4. **Initialize database schema**:
-   ```bash
-   npx prisma generate
-   npx prisma db push
-   npx tsx prisma/seed.ts
-   ```
-
-5. **Start development server**:
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:3000` in your browser.
-
----
-
-## Deployment Summary
-
-Deploying to Vercel requires approximately 5 minutes:
-1. Push this repository to GitHub.
-2. Import the repository into [Vercel](https://vercel.com).
-3. Connect a free PostgreSQL database from [Supabase](https://supabase.com).
-4. Add the required environment variables in the Vercel dashboard.
-5. Deploy.
-
-For complete step-by-step instructions, see the [Vercel Deployment Guide](./docs/DEPLOYMENT_VERCEL.md).
-
----
-
-## Licensing & Dual-License Policy
-
-This project is licensed under a **Dual-Licensing Model**:
-
-### 1. Free Community / Open-Source License
-- Available freely to any student batch, university class, academic department, or Class Representative to self-host.
-- **Attribution Condition**: Free deployments must retain the persistent footer attribution:
-  `Made with ❤️ by Syed Systems`
-  (linking to the official Syed Systems website).
-
-### 2. Commercial White-Label License
-- For institutions, universities, or organizations that require removal of all vendor attributions and full white-label operation:
-- Set the `WHITE_LABEL_LICENSE_KEY` environment variable or configure your key in `/admin/branding`.
-- When a valid commercial license key is verified, all footer attributions are automatically suppressed.
-
-See the [LICENSE](./LICENSE) file for complete legal terms.
+Released under the **Syed Systems Public Source & Dual Commercial License**; see [LICENSE](./LICENSE).
+The free community license lets you deploy and modify the portal for personal, classroom, department or institutional use, **as long as the "Made with ❤️ by Syed Systems" footer stays visible**. To remove the attribution or white-label the product, contact [Syed Systems](https://syedsystems.dev) for a commercial license.

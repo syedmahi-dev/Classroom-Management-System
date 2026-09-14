@@ -1,15 +1,16 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
+  extensions = [uuid_ossp(map: "uuid-ossp")]
 }
 
 model User {
-  id                    String                 @id @default(cuid())
   email                 String                 @unique
   name                  String
   avatarUrl             String?
@@ -24,30 +25,30 @@ model User {
   passwordHash          String?
   twoFactorSecret       String?
   twoFactorEnabled      Boolean                @default(false)
-  role                  Role                   @default(student)
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
-
+  id                    String                 @id @default(cuid())
+  role                  Role                   @default(student)
   accounts              Account[]
-  sessions              Session[]
   announcements         Announcement[]
   assignmentSubmissions AssignmentSubmission[]
+  auditActions          AuditLog[]
   fileUploads           FileUpload[]
   notifications         Notification[]
-  pushTokens            PushToken[]
   votes                 PollVote[]
-  auditActions          AuditLog[]
-  studyGroups           StudyGroupMember[]
+  pushTokens            PushToken[]
+  sessions              Session[]
   sharedDriveFolders    SharedDriveFolder[]
+  studyGroups           StudyGroupMember[]
 
   @@map("users")
 }
 
 model Session {
-  id           String   @id @default(cuid())
   sessionToken String   @unique
-  userId       String
   expires      DateTime
+  id           String   @id @default(cuid())
+  userId       String
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
@@ -55,8 +56,6 @@ model Session {
 }
 
 model Account {
-  id                String  @id @default(cuid())
-  userId            String
   type              String
   provider          String
   providerAccountId String
@@ -66,7 +65,8 @@ model Account {
   token_type        String?
   scope             String?
   id_token          String?
-
+  id                String  @id @default(cuid())
+  userId            String
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
@@ -74,31 +74,16 @@ model Account {
   @@map("accounts")
 }
 
-model StudentEnrollment {
-  id        String   @id @default(cuid())
-  studentId String   @unique
-  email     String   @unique
-  name      String
-  section   String?  @default("ALL")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([email])
-  @@index([studentId])
-  @@map("student_enrollments")
-}
-
 model Course {
-  id            String               @id @default(cuid())
   code          String               @unique
   name          String
   creditHours   Float
   teacherName   String?
   semester      Int
-  courseType    CourseType?
   isActive      Boolean              @default(true)
   createdAt     DateTime             @default(now())
-
+  id            String               @id @default(cuid())
+  courseType    CourseType?
   announcements AnnouncementCourse[]
   exams         Exam[]
   fileUploads   FileUpload[]
@@ -107,19 +92,18 @@ model Course {
 }
 
 model Announcement {
-  id          String               @id @default(cuid())
-  title       String
-  body        String
-  source      String?
-  type        AnnouncementType     @default(general)
-  isPublished Boolean              @default(false)
-  publishedAt DateTime?
-  authorId    String
-  createdAt   DateTime             @default(now())
-  updatedAt   DateTime             @updatedAt
-
-  author      User                 @relation(fields: [authorId], references: [id])
-  courses     AnnouncementCourse[]
+  title              String
+  body               String
+  source             String?
+  isPublished        Boolean              @default(false)
+  publishedAt        DateTime?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  id                 String               @id @default(cuid())
+  type               AnnouncementType     @default(general)
+  authorId           String
+  courses            AnnouncementCourse[]
+  author             User                 @relation(fields: [authorId], references: [id])
 
   @@index([authorId])
   @@index([isPublished, publishedAt])
@@ -137,24 +121,23 @@ model AnnouncementCourse {
 }
 
 model FileUpload {
-  id               String          @id @default(cuid())
   name             String
   driveId          String          @unique
   driveUrl         String
   downloadUrl      String?
   mimeType         String
   sizeBytes        BigInt
+  createdAt        DateTime        @default(now())
+  id               String          @id @default(cuid())
   category         FileCategory    @default(other)
   courseId         String?
   uploadedById     String
   connectedDriveId String?
   folderName       String?
   isHidden         Boolean         @default(false)
-  createdAt        DateTime        @default(now())
-
+  connectedDrive   ConnectedDrive? @relation(fields: [connectedDriveId], references: [id])
   course           Course?         @relation(fields: [courseId], references: [id])
   uploadedBy       User            @relation(fields: [uploadedById], references: [id])
-  connectedDrive   ConnectedDrive? @relation(fields: [connectedDriveId], references: [id])
 
   @@index([courseId])
   @@index([uploadedById])
@@ -162,25 +145,24 @@ model FileUpload {
 }
 
 model Exam {
-  id               String                 @id @default(cuid())
   title            String
   description      String?
-  courseId         String
   examDate         DateTime
   duration         Int?
   room             String?
   syllabus         String?
-  type             ExamType               @default(EXAM)
-  instructions     String?
-  submissionLink   String?
-  submissionMethod String?
   isActive         Boolean                @default(true)
   archivedAt       DateTime?
   createdAt        DateTime               @default(now())
   updatedAt        DateTime               @updatedAt
-
-  course           Course                 @relation(fields: [courseId], references: [id])
+  id               String                 @id @default(cuid())
+  courseId         String
+  instructions     String?
+  submissionLink   String?
+  submissionMethod String?
+  type             ExamType               @default(EXAM)
   submissions      AssignmentSubmission[]
+  course           Course                 @relation(fields: [courseId], references: [id])
 
   @@index([courseId])
   @@index([examDate])
@@ -194,7 +176,6 @@ model AssignmentSubmission {
   studentId   String
   isSubmitted Boolean  @default(true)
   submittedAt DateTime @default(now())
-
   exam        Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
   student     User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
@@ -205,27 +186,25 @@ model AssignmentSubmission {
 }
 
 model Poll {
-  id          String     @id @default(cuid())
   question    String
-  options     Json
   isAnonymous Boolean    @default(true)
   isClosed    Boolean    @default(false)
   closesAt    DateTime?
-  createdById String
   createdAt   DateTime   @default(now())
-
+  id          String     @id @default(cuid())
+  options     Json
+  createdById String
   votes       PollVote[]
 
   @@map("polls")
 }
 
 model PollVote {
+  optionIndex Int
+  createdAt   DateTime @default(now())
   id          String   @id @default(cuid())
   pollId      String
   userId      String
-  optionIndex Int
-  createdAt   DateTime @default(now())
-
   poll        Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
   user        User     @relation(fields: [userId], references: [id])
 
@@ -236,7 +215,6 @@ model PollVote {
 }
 
 model StudyGroup {
-  id          String             @id @default(cuid())
   title       String
   courseCode  String?
   description String?
@@ -247,18 +225,17 @@ model StudyGroup {
   targetGroup String             @default("ALL")
   archivedAt  DateTime?
   createdAt   DateTime           @default(now())
-
+  id          String             @id @default(cuid())
   members     StudyGroupMember[]
 
   @@map("study_groups")
 }
 
 model StudyGroupMember {
-  groupId  String
-  userId   String
   isLeader Boolean    @default(false)
   joinedAt DateTime   @default(now())
-
+  groupId  String
+  userId   String
   group    StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
   user     User       @relation(fields: [userId], references: [id])
 
@@ -267,14 +244,13 @@ model StudyGroupMember {
 }
 
 model Notification {
-  id        String   @id @default(cuid())
-  userId    String
   title     String
   body      String
   link      String?
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
-
+  id        String   @id @default(cuid())
+  userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead])
@@ -282,25 +258,23 @@ model Notification {
 }
 
 model PushToken {
-  id        String   @id @default(cuid())
-  userId    String
   token     String   @unique
   createdAt DateTime @default(now())
-
+  id        String   @id @default(cuid())
+  userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("push_tokens")
 }
 
 model AuditLog {
-  id         String   @id @default(cuid())
-  actorId    String
   action     String
   targetType String
   targetId   String
-  metadata   Json?
   createdAt  DateTime @default(now())
-
+  id         String   @id @default(cuid())
+  actorId    String
+  metadata   Json?
   actor      User     @relation(fields: [actorId], references: [id])
 
   @@index([actorId])
@@ -317,7 +291,6 @@ model SystemConfig {
 }
 
 model BaseRoutine {
-  id          String            @id @default(cuid())
   courseCode  String
   courseName  String?
   dayOfWeek   String
@@ -331,15 +304,13 @@ model BaseRoutine {
   semester    String?
   archivedAt  DateTime?
   createdAt   DateTime          @default(now())
-
+  id          String            @id @default(cuid())
   overrides   RoutineOverride[]
 
   @@map("base_routines")
 }
 
 model RoutineOverride {
-  id            String       @id @default(cuid())
-  baseRoutineId String?
   date          DateTime
   type          String
   courseCode    String?
@@ -349,28 +320,29 @@ model RoutineOverride {
   room          String?
   teacher       String?
   targetGroup   String       @default("ALL")
-  weekParity    String       @default("ALL")
   reason        String?
-  createdById   String
   archivedAt    DateTime?
   createdAt     DateTime     @default(now())
-
+  id            String       @id @default(cuid())
+  baseRoutineId String?
+  createdById   String
+  weekParity    String       @default("ALL")
   baseRoutine   BaseRoutine? @relation(fields: [baseRoutineId], references: [id])
 
   @@map("routine_overrides")
 }
 
 model RoutineWeek {
-  id                String    @id @default(cuid())
   calendarWeekStart DateTime  @unique
   workingWeekNumber Int?
   weekType          String?
   isSkipped         Boolean   @default(false)
   skippedReason     String?
-  markedById        String?
   markedAt          DateTime?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
+  id                String    @id @default(cuid())
+  markedById        String?
 
   @@index([calendarWeekStart])
   @@index([weekType])
@@ -378,13 +350,12 @@ model RoutineWeek {
 }
 
 model ConnectedDrive {
-  id           String       @id @default(cuid())
   label        String
   email        String
   refreshToken String
   isActive     Boolean      @default(true)
   createdAt    DateTime     @default(now())
-
+  id           String       @id @default(cuid())
   fileUploads  FileUpload[]
 
   @@map("connected_drives")
@@ -399,7 +370,6 @@ model SharedDriveFolder {
   isActive      Boolean                @default(true)
   addedById     String
   createdAt     DateTime               @default(now())
-
   addedBy       User                   @relation(fields: [addedById], references: [id])
   subfolders    SharedDriveSubfolder[]
 
@@ -415,7 +385,6 @@ model SharedDriveSubfolder {
   isHidden      Boolean           @default(false)
   lastSyncedAt  DateTime?
   createdAt     DateTime          @default(now())
-
   parent        SharedDriveFolder @relation(fields: [parentId], references: [id], onDelete: Cascade)
 
   @@index([parentId])

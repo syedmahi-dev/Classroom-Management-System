@@ -4,17 +4,15 @@ import { prisma } from '@/lib/prisma'
 import { ok, ERRORS } from '@/lib/api-response'
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
+import { getWeekStart } from '@/lib/routine-logic'
+import { getAppSettings } from '@/lib/app-settings'
 
 // ── Helpers ──────────────────────────────────────────────
 
-/** Get Monday 00:00:00 UTC for a given date */
-function getMonday(d: Date): Date {
-  const date = new Date(d)
-  const day = date.getDay()
-  const diff = date.getDate() - day + (day === 0 ? -6 : 1)
-  date.setDate(diff)
-  date.setUTCHours(0, 0, 0, 0)
-  return date
+/** Get the week start (per platform settings) 00:00:00 UTC for a given date */
+async function getWeekStartFor(d: Date): Promise<Date> {
+  const { weekStartDay } = await getAppSettings()
+  return getWeekStart(d, weekStartDay)
 }
 
 /** Derive weekType from workingWeekNumber: odd → A, even → B */
@@ -55,7 +53,7 @@ export async function GET(req: NextRequest) {
 
     // Current week shortcut
     if (current) {
-      const monday = getMonday(new Date())
+      const monday = await getWeekStartFor(new Date())
       const week = await prisma.routineWeek.findUnique({
         where: { calendarWeekStart: monday },
       })
@@ -105,7 +103,7 @@ export async function POST(req: NextRequest) {
       const parsed = skipWeekSchema.safeParse(body)
       if (!parsed.success) return ERRORS.VALIDATION('Invalid skip data')
 
-      const monday = getMonday(new Date(parsed.data.calendarWeekStart))
+      const monday = await getWeekStartFor(new Date(parsed.data.calendarWeekStart))
 
       // Upsert the week as skipped
       const week = await prisma.routineWeek.upsert({
@@ -143,7 +141,7 @@ export async function POST(req: NextRequest) {
       const parsed = unskipWeekSchema.safeParse(body)
       if (!parsed.success) return ERRORS.VALIDATION('Invalid unskip data')
 
-      const monday = getMonday(new Date(parsed.data.calendarWeekStart))
+      const monday = await getWeekStartFor(new Date(parsed.data.calendarWeekStart))
 
       const existing = await prisma.routineWeek.findUnique({
         where: { calendarWeekStart: monday },

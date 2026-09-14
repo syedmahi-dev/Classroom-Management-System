@@ -50,16 +50,3 @@ export async function requireAuth() {
 
   return { user: session.user }
 }
-
-export function requireInternalSecret(req: NextRequest) {
-  const secret = req.headers.get('x-internal-secret')
-  if (secret !== process.env.INTERNAL_API_SECRET) {
-    return {
-      error: NextResponse.json(
-        { success: false, data: null, error: { code: 'UNAUTHORIZED', message: 'Invalid internal secret' } },
-        { status: 401 }
-      ),
-    }
-  }
-  return {}
-}

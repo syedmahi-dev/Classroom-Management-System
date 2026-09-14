@@ -21,7 +21,7 @@ async function getIdb() {
   if (typeof window === 'undefined') return null
   if (!_idb) {
     _idb = await import('idb-keyval')
-    _store = _idb.createStore('ipe24-swr-cache', 'keyval')
+    _store = _idb.createStore('classroom-swr-cache', 'keyval')
   }
   return { idb: _idb, store: _store! }
 }

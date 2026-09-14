@@ -2,6 +2,7 @@
  * SEO: JSON-LD Structured Data Component
  * Implements Schema.org markup for better search engine understanding
  */
+import type { AppSettings } from '@/lib/app-settings-defaults'
 
 interface JsonLdProps {
   data: Record<string, any>
@@ -12,7 +13,8 @@ export function JsonLd({ data }: JsonLdProps) {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data),
+        // Escape "<" so admin-provided names can't close the script tag
+        __html: JSON.stringify(data).replace(/</g, '\\u003c'),
       }}
       suppressHydrationWarning
     />
@@ -20,54 +22,39 @@ export function JsonLd({ data }: JsonLdProps) {
 }
 
 /**
- * Organization schema for IPE-24 Classroom
+ * Organization schema for the portal
  * Helps search engines understand the organization
  */
-export const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'IPE-24 Classroom',
-  alternateName: ['IPE-24 Portal', 'IPE Classroom', 'IUT IPE-24'],
-  url: 'https://ipe24.syedsystems.dev',
-  logo: 'https://ipe24.syedsystems.dev/iut-logo.svg',
-  description: 'Centralized academic management portal for IPE-24 batch at Islamic University of Technology',
-  sameAs: [
-    'https://www.iut-dhaka.edu',
-  ],
-  contactPoint: {
-    '@type': 'ContactPoint',
-    contactType: 'student-support',
-    name: 'IPE-24 Batch Support',
-  },
-  location: {
-    '@type': 'Place',
-    name: 'Islamic University of Technology',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Gazipur',
-      addressLocality: 'Dhaka',
-      addressCountry: 'BD',
-    },
-  },
+export function organizationSchema({ portalName, institutionName, logoUrl }: AppSettings, siteUrl: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: portalName,
+    url: siteUrl,
+    logo: new URL(logoUrl, siteUrl).toString(),
+    description: `Centralized academic management portal${institutionName ? ` for ${institutionName}` : ''}`,
+  }
 }
 
 /**
  * WebSite schema with search action
  * Enables sitelinks search box in Google
  */
-export const websiteSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'IPE-24 Classroom',
-  url: 'https://ipe24.syedsystems.dev',
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: 'https://ipe24.syedsystems.dev/search?q={search_term_string}',
+export function websiteSchema({ portalName }: AppSettings, siteUrl: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: portalName,
+    url: siteUrl,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${siteUrl}/search?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
     },
-    'query-input': 'required name=search_term_string',
-  },
+  }
 }
 
 /**

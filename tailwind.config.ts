@@ -9,30 +9,33 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          50: '#f0fdfa',
+          50: '#f0fdfa', // teal-50
           100: '#ccfbf1',
-          500: '#14b8a6',
+          500: '#14b8a6', // teal-500
           600: '#0d9488',
           700: '#0f766e',
           900: '#134e4a',
         },
+        // premium dark mode / secondary
         slate: {
           850: '#151e2e',
           900: '#0f172a',
         },
         admin: {
-          purple: '#8b5cf6',
+          purple: '#8b5cf6', // violet-500
         },
         cr: {
-          amber: '#f59e0b',
+          amber: '#f59e0b', // amber-500
         },
+        // Semantic colors for status/type badges
         semantic: {
-          success: '#10b981',
-          warning: '#f59e0b',
-          danger: '#ef4444',
-          info: '#3b82f6',
-          purple: '#a855f7',
+          success: '#10b981', // emerald-500
+          warning: '#f59e0b', // amber-500
+          danger: '#ef4444', // red-500
+          info: '#3b82f6', // blue-500
+          purple: '#a855f7', // purple-600
         },
+        // Stat card gradient accents
         'stat-success': '#10b98133',
         'stat-warning': '#f59e0b33',
         'stat-danger': '#ef444433',

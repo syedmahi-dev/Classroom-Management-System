@@ -201,7 +201,7 @@ export function usePushNotifications() {
       if (!onMessageSetup.current) {
         onMessageSetup.current = true
         onMessage(ready.messaging, (payload) => {
-          const title = payload.notification?.title || 'IPE-24 Update'
+          const title = payload.notification?.title || 'New Update'
           const body = payload.notification?.body || ''
           const link = payload.fcmOptions?.link || payload.data?.link
           // Use service worker showNotification (works on mobile + desktop)

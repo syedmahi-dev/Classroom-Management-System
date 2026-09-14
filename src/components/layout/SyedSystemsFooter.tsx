@@ -7,6 +7,7 @@ interface SyedSystemsFooterProps {
   isWhiteLabel?: boolean
 }
 
+// Attribution required by the Free Community License (see LICENSE, Section 1).
 export function SyedSystemsFooter({ className = '', isWhiteLabel = false }: SyedSystemsFooterProps) {
   if (isWhiteLabel) {
     return null
@@ -19,7 +20,7 @@ export function SyedSystemsFooter({ className = '', isWhiteLabel = false }: Syed
         <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline-block" />
         <span>by</span>
         <a
-          href="https://syedsystems.com"
+          href="https://syedsystems.dev"
           target="_blank"
           rel="noopener noreferrer"
           className="font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-500 dark:hover:text-brand-400 transition-colors underline decoration-slate-300 dark:decoration-slate-700 underline-offset-2"

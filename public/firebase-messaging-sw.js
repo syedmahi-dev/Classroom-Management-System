@@ -2,9 +2,8 @@
 importScripts('https://www.gstatic.com/firebasejs/12.12.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/12.12.0/firebase-messaging-compat.js');
 
-// DEPLOYERS: Replace these placeholder values with your Firebase project config.
-// Service workers cannot read process.env at runtime — these are configured here.
-// See docs/PUSH_NOTIFICATIONS_SETUP.md for complete step-by-step setup instructions.
+// DEPLOYERS: replace these placeholder values with your Firebase project config.
+// Service workers cannot read process.env — these must be hardcoded here.
 const firebaseConfig = {
   apiKey: 'YOUR_FIREBASE_API_KEY',
   authDomain: 'YOUR_PROJECT.firebaseapp.com',
@@ -14,24 +13,8 @@ const firebaseConfig = {
   appId: 'YOUR_APP_ID',
 };
 
-if (firebaseConfig.apiKey !== 'YOUR_FIREBASE_API_KEY') {
-  firebase.initializeApp(firebaseConfig);
-  const messaging = firebase.messaging();
-
-  messaging.onBackgroundMessage((payload) => {
-    const notificationTitle = payload.notification?.title || 'Classroom Update';
-    const notificationOptions = {
-      body: payload.notification?.body || 'New announcement published.',
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-72.png',
-      data: {
-        link: payload.fcmOptions?.link || payload.data?.link || '/',
-      },
-    };
-
-    self.registration.showNotification(notificationTitle, notificationOptions);
-  });
-}
+firebase.initializeApp(firebaseConfig);
+const messaging = firebase.messaging();
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -39,6 +22,22 @@ self.addEventListener('install', () => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
+});
+
+messaging.onBackgroundMessage((payload) => {
+  console.log('[firebase-messaging-sw.js] Background message:', payload);
+
+  const notificationTitle = payload.notification?.title || 'New Update';
+  const notificationOptions = {
+    body: payload.notification?.body || '',
+    icon: '/android-chrome-192x192.png',
+    badge: '/favicon-32x32.png',
+    data: {
+      link: payload.fcmOptions?.link || payload.data?.link || '/',
+    },
+  };
+
+  self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
 self.addEventListener('notificationclick', (event) => {
@@ -52,6 +51,7 @@ self.addEventListener('notificationclick', (event) => {
           return client.focus();
         }
       }
+      // If not, open a new window
       if (clients.openWindow) {
         return clients.openWindow(link);
       }

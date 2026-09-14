@@ -7,7 +7,7 @@ import NotificationList from './NotificationList'
 import PushNotificationWrapper from './PushNotificationWrapper'
 
 export const metadata = {
-  title: 'Notifications | IPE-24 Classroom',
+  title: 'Notifications',
 }
 
 export default async function NotificationsPage() {

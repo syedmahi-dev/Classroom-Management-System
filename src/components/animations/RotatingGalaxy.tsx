@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * RotatingGalaxy — Three.js 3D galaxy background for the IPE-24 landing page.
+ * RotatingGalaxy — Three.js 3D galaxy background for the landing page.
  *
  * Renders a photorealistic spiral galaxy with:
  *   - 5 spiral arms (60k particles)

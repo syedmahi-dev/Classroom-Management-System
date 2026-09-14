@@ -4,7 +4,7 @@ import { auth } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 
 export const metadata = {
-  title: 'Course Management | IPE-24 Cloud Native Infra',
+  title: 'Course Management',
 }
 
 export default async function AdminCoursesPage() {

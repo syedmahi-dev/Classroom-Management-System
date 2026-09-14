@@ -4,16 +4,19 @@ import Credentials from 'next-auth/providers/credentials'
 import { prisma } from './prisma'
 import { Role } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { getAppSettings } from './app-settings'
 
 const TEST_ACCOUNT_EMAILS = new Set(
-  (process.env.TEST_ACCOUNT_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean)
+  (process.env.TEST_ACCOUNT_EMAILS || '').split(',').map(e => e.trim()).filter(Boolean)
 )
+
+
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   trustHost: true,
   secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
   providers: [
-    // Google OAuth (Students & Technical Admin)
+    // Google OAuth (Students & Backup Admin)
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
@@ -38,32 +41,41 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return null
         }
 
-        const email = (credentials.email as string).toLowerCase().trim()
+        const email = (credentials.email as string).toLowerCase()
         const password = credentials.password as string
         const otp = credentials.otp as string | undefined
 
         try {
+          // Find user in DB
           const user = await prisma.user.findUnique({ where: { email } })
+          
           if (!user || !user.passwordHash) {
+            console.log(`[Auth] User not found or no password set for: ${email}`)
             return null
           }
 
+          // Check if user is Admin/CR or a whitelisted test account
           const isTestAccount = TEST_ACCOUNT_EMAILS.has(email)
           if (user.role === 'student' && !isTestAccount && process.env.NODE_ENV === 'production') {
+            console.warn(`[Auth] Student attempted credential login: ${email}`)
             throw new Error('Please login with Google')
           }
 
+          // Verify password
           const isValid = await bcrypt.compare(password, user.passwordHash)
           if (!isValid) {
+            console.log(`[Auth] Invalid password for: ${email}`)
             return null
           }
 
           // Verify 2FA if enabled
           if (user.twoFactorEnabled && user.twoFactorSecret) {
             if (!otp) {
+              // Special marker for client to show OTP input
               throw new Error('2FA_REQUIRED')
             }
 
+            // Dynamic import to avoid webpack CJS/ESM interop issues
             const otplibModule = await import('otplib')
             const auth2fa = otplibModule.authenticator || (otplibModule as any).default?.authenticator
             const isOtpValid = auth2fa.verify({
@@ -72,6 +84,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             })
 
             if (!isOtpValid) {
+              console.log(`[Auth] Invalid OTP for: ${email}`)
               throw new Error('INVALID_OTP')
             }
           }
@@ -84,7 +97,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             studentId: user.studentId,
           } as any
         } catch (error: any) {
-          throw error
+          console.error('[Auth] Error in authorize:', error.message)
+          throw error // Propagate specific errors
         }
       },
     }),
@@ -96,84 +110,70 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
 
   callbacks: {
-    async signIn({ profile, account, user }) {
+    async signIn({ profile, account, user, credentials }) {
+      // For Credentials provider, authorize() already did the heavy lifting
       if (account?.provider === 'credentials') {
         return true
       }
 
-      const email = (profile?.email ?? user?.email ?? '').toLowerCase().trim()
-      if (!email) return false
+      // For Google OAuth
+      const email = (profile?.email ?? user?.email ?? '').toLowerCase()
+      const superAdminEmail = (process.env.SUPER_ADMIN_EMAIL || '').toLowerCase().trim()
+      const isSuperAdmin = !!superAdminEmail && email === superAdminEmail
 
-      const adminEmail = (process.env.SUPER_ADMIN_EMAIL || '').toLowerCase().trim()
-      const isSuperAdmin = adminEmail.length > 0 && email === adminEmail
+      // Access rules from Platform Setup (the super admin can always sign in)
+      if (!isSuperAdmin) {
+        const { allowedDomain, rosterOnly } = await getAppSettings()
 
-      // Check institutional domain restriction if configured
-      const allowedDomain = (process.env.ALLOWED_DOMAIN || '').toLowerCase().trim()
-      if (allowedDomain && !isSuperAdmin) {
-        const allowedDomainsList = allowedDomain.split(',').map(d => d.trim().replace(/^@/, ''))
-        const domainMatches = allowedDomainsList.some(d => email.endsWith(`@${d}`))
-        if (!domainMatches) {
+        // Domain restriction (Student restriction)
+        if (!email || (allowedDomain && !email.endsWith(`@${allowedDomain}`))) {
           return `/auth/error?reason=domain`
         }
-      }
 
-      // Pre-configured Student Enrollment Roster Check (Gatekeeper)
-      let enrollment = null
-      if (!isSuperAdmin) {
-        const existingUser = await prisma.user.findUnique({
-          where: { email },
-          select: { id: true, role: true },
-        })
-        const isPrivileged =
-          existingUser?.role === Role.super_admin ||
-          existingUser?.role === Role.admin
-
-        if (!isPrivileged) {
-          enrollment = await prisma.studentEnrollment.findUnique({
-            where: { email },
-          })
-
-          // Unless open registration is explicitly enabled, reject unenrolled users
-          const allowOpenReg = process.env.ALLOW_OPEN_REGISTRATION === 'true'
-          if (!enrollment && !allowOpenReg) {
-            return `/auth/error?reason=not_enrolled`
-          }
+        // Roster mode: only users already added on the Users page may sign in
+        if (rosterOnly && !(await prisma.user.findUnique({ where: { email }, select: { id: true } }))) {
+          return `/auth/error?reason=roster`
         }
       }
 
-      // Sync user data in database
-      await prisma.user.upsert({
-        where: { email },
-        create: {
-          email,
-          name: enrollment?.name || profile?.name || 'Student',
-          avatarUrl: (profile as any)?.picture ?? null,
-          studentId: enrollment?.studentId || null,
-          role: isSuperAdmin ? Role.super_admin : Role.student,
-        },
-        update: {
-          name: enrollment?.name || profile?.name || undefined,
-          avatarUrl: (profile as any)?.picture ?? undefined,
-          studentId: enrollment?.studentId || undefined,
-          lastLogin: new Date(),
-          ...(isSuperAdmin ? { role: Role.super_admin } : {}),
-        },
-      })
+      // Sync user data
+      if (profile?.email) {
+        const isDefaultSuperAdmin = isSuperAdmin
+        
+        await prisma.user.upsert({
+          where: { email: profile.email.toLowerCase() },
+          create: {
+            email: profile.email.toLowerCase(),
+            name: profile?.name ?? 'Anonymous',
+            avatarUrl: (profile as any)?.picture ?? null,
+            role: isDefaultSuperAdmin ? Role.super_admin : Role.student,
+          },
+          update: {
+            name: profile?.name ?? undefined,
+            avatarUrl: (profile as any)?.picture ?? undefined,
+            lastLogin: new Date(),
+            ...(isDefaultSuperAdmin ? { role: Role.super_admin } : {})
+          },
+        })
+      }
 
       return true
     },
 
-    async jwt({ token, user }) {
+    async jwt({ token, user, account, profile }) {
+      // 1. On initial sign-in, populate the token with data from DB/Provider
       if (user) {
         token.id = user.id
         token.role = (user as any).role
         token.studentId = (user as any).studentId
       }
 
+      // 2. If token already has what we need, return it immediately (NO DB HIT)
       if (token.id && token.role) {
         return token
       }
 
+      // 3. Fallback: Only if data is missing, fetch from DB once
       if (token.email) {
         const dbUser = await prisma.user.findUnique({
           where: { email: (token.email as string).toLowerCase() },

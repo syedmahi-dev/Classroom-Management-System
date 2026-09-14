@@ -90,7 +90,7 @@ export default function AnnouncementsPage() {
           <div className="text-center md:text-left space-y-1 md:space-y-3">
              <h1 className="text-2xl md:text-5xl font-black text-slate-800 dark:text-slate-100 tracking-tight">Class Announcements</h1>
              <p className="text-slate-500 dark:text-slate-400 font-medium text-sm md:text-lg max-w-xl leading-relaxed">
-               Stay updated with the latest news, exam schedules, and important notices for IPE-24. 
+               Stay updated with the latest news, exam schedules, and important notices for your class.
              </p>
           </div>
         </div>

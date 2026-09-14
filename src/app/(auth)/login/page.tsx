@@ -11,6 +11,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
+import { useAppSettings } from '@/components/providers/AppSettingsProvider'
 import { SyedSystemsFooter } from '@/components/layout/SyedSystemsFooter'
 
 gsap.registerPlugin(useGSAP)
@@ -31,6 +32,7 @@ function LoginContent() {
   const [activeTab, setActiveTab] = useState('google')
   const [showPassword, setShowPassword] = useState(false)
   const loginRef = useRef<HTMLDivElement>(null)
+  const { portalName, shortName, institutionName, logoUrl, allowedDomain } = useAppSettings()
   
   const searchParams = useSearchParams()
   const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
@@ -132,8 +134,8 @@ function LoginContent() {
                 style={{ background: '#fff', boxShadow: '0 0 24px rgba(34,211,238,0.3)' }}
               >
                 <Image
-                  src="/logo.png"
-                  alt="Classroom Portal Logo"
+                  src={logoUrl}
+                  alt={`${shortName} logo`}
                   width={56}
                   height={56}
                   className="object-contain transform group-hover:scale-110 transition-transform duration-300"
@@ -149,24 +151,28 @@ function LoginContent() {
               className="text-3xl md:text-4xl font-bold leading-tight text-slate-900 dark:text-white"
               style={{ fontFamily: 'var(--font-sora, sans-serif)' }}
             >
-              Classroom Portal
+              {portalName}
             </h1>
-            <p className="text-sm md:text-base text-slate-500 dark:text-slate-400">
-              Unified Academic & Student Management System
-            </p>
+            {institutionName && (
+              <p className="text-sm md:text-base" style={{ color: 'var(--text-secondary)' }}>
+                {institutionName}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Error Messages */}
+        {/* Error Messages - Enhanced Accessibility */}
         {errorCode === 'domain' && (
           <div
             role="alert"
             aria-live="polite"
-            className="mb-6 p-4 bg-red-500/10 border border-red-500/30 text-red-500 rounded-xl flex gap-3 items-start backdrop-blur-sm"
+            className="mb-6 p-4 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl flex gap-3 items-start backdrop-blur-sm"
           >
             <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
             <p className="text-sm leading-relaxed">
-              Please sign in with your authorized institutional email address.
+              {allowedDomain
+                ? <>Only valid accounts <strong>(@{allowedDomain})</strong> can access this portal.</>
+                : 'Your Google account is not allowed to access this portal.'}
             </p>
           </div>
         )}
@@ -261,7 +267,7 @@ function LoginContent() {
                       <input
                         {...form.register('email')}
                         type="email"
-                        placeholder="admin@iut-dhaka.edu"
+                        placeholder="admin@example.com"
                         className="w-full pl-12 pr-4 h-12 bg-slate-100 dark:bg-slate-950/50 border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/20 transition-all outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                       />
                     </div>
@@ -323,11 +329,14 @@ function LoginContent() {
 
         {/* Footer Security Info */}
         <div className="gsap-login-footer text-center mt-8 space-y-2">
-          <div className="flex items-center justify-center gap-2 text-sm text-slate-500">
+          <div className="flex items-center justify-center gap-2 text-sm" style={{ color: 'var(--text-muted)' }}>
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-            <p>Secured via NextAuth & Institutional OAuth</p>
+            <p>Secured via NextAuth{allowedDomain ? ` · @${allowedDomain} only` : ''}</p>
           </div>
-          <SyedSystemsFooter />
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            © {new Date().getFullYear()} {institutionName || portalName}
+          </p>
+          <SyedSystemsFooter className="!py-2" />
         </div>
       </div>
     </>

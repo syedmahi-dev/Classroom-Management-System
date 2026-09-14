@@ -132,7 +132,7 @@ export async function POST(req: Request) {
     // Invalidate announcement cache on new post
     await invalidateCachePattern('announcements:*')
 
-    // TODO: Publish to WhatsApp, Discord, push notifications
+    // TODO: Publish push notifications
     // TODO: Log audit entry
 
     return ok(announcement)

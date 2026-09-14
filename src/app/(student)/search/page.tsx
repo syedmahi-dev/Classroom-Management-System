@@ -22,7 +22,7 @@ export default async function SearchPage({
       <div className="w-full max-w-7xl mx-auto space-y-6 md:space-y-8 pb-10 mt-2 md:mt-4">
         <div className="glass p-12 rounded-[2.5rem] text-center flex flex-col items-center">
           <Sparkles className="w-16 h-16 text-brand-400 mb-6" />
-          <h1 className="text-3xl font-black text-slate-800 dark:text-slate-100 mb-2">Search IPE-24</h1>
+          <h1 className="text-3xl font-black text-slate-800 dark:text-slate-100 mb-2">Search</h1>
           <p className="text-slate-500 dark:text-slate-400 text-lg">Type something in the top bar to begin searching.</p>
         </div>
       </div>

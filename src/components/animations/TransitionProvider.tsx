@@ -1,8 +1,8 @@
 'use client'
 
 import React, { createContext, useContext, useEffect, useState, useTransition, useRef } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
-import IPE24PageLoader from './IPE24PageLoader'
+import { usePathname, useSearchParams, useRouter } from 'next/navigation'
+import PageLoader from './PageLoader'
 
 interface TransitionContextType {
   isTransitioning: boolean
@@ -20,6 +20,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
   const [isTransitioning, setIsTransitioning] = useState(false)
   const transitionStartTime = useRef<number>(0)
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const router = useRouter()
 
   const MIN_TRANSITION_TIME = 600 // enforce at least 600ms of loader visibility
@@ -36,7 +37,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
     }, remaining)
 
     return () => clearTimeout(timer)
-  }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pathname, searchParams]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Global click interceptor for standard Next.js Links
   useEffect(() => {
@@ -93,7 +94,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
   return (
     <TransitionContext.Provider value={{ isTransitioning, startTransition }}>
       {children}
-      {isTransitioning && <IPE24PageLoader />}
+      {isTransitioning && <PageLoader />}
     </TransitionContext.Provider>
   )
 }

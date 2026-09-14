@@ -20,16 +20,8 @@ type RoutineEntry = {
 }
 
 import { useFetchAPI } from '@/lib/fetcher'
-function getRoutineDates() {
-  const now = new Date()
-  const day = now.getDay() // 0=Sun, 6=Sat
-  const showingUpcoming = day === 0 || day === 6
-  const targetDate = new Date(now)
-  if (day === 0) targetDate.setDate(targetDate.getDate() + 1)
-  else if (day === 6) targetDate.setDate(targetDate.getDate() + 2)
-  const formatted = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`
-  return { today: formatted, isUpcoming: showingUpcoming }
-}
+import { getNextWorkingDate } from '@/lib/routine-logic'
+import { useAppSettings } from '@/components/providers/AppSettingsProvider'
 
 export function RoutineWidget({ fallbackData }: {
   fallbackData?: {
@@ -38,7 +30,8 @@ export function RoutineWidget({ fallbackData }: {
     meta: { studentGroup: string | null; weekType: string | null }
   }
 }) {
-  const { today, isUpcoming } = getRoutineDates()
+  const { workingDays } = useAppSettings()
+  const { date: today, dayName, isUpcoming } = getNextWorkingDate(new Date(), workingDays)
   
   const { data: result, isLoading: loading } = useFetchAPI<{
     success: boolean
@@ -65,7 +58,7 @@ export function RoutineWidget({ fallbackData }: {
     <div className="glass rounded-2xl p-6">
       <div className="flex items-center justify-between mb-6">
         <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100">
-          {isUpcoming ? "Monday\u2019s Classes" : "Today\u2019s Classes"}
+          {isUpcoming ? `${dayName}\u2019s Classes` : "Today\u2019s Classes"}
         </h3>
         <div className="flex items-center gap-2">
           {studentGroup && (
@@ -101,7 +94,7 @@ export function RoutineWidget({ fallbackData }: {
 
       {classes.length === 0 ? (
         <div className="py-8 text-center text-sm font-medium text-slate-500 bg-slate-50/50 dark:bg-slate-800/30 rounded-xl border border-slate-100/50 dark:border-slate-700/30">
-          {isUpcoming ? 'No classes on Monday. Enjoy the weekend!' : 'No classes scheduled for today. Time to relax!'}
+          {isUpcoming ? `No classes on ${dayName}. Enjoy the break!` : 'No classes scheduled for today. Time to relax!'}
         </div>
       ) : (
         <div className="space-y-4">
