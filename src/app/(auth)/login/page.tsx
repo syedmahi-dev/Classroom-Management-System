@@ -347,11 +347,11 @@ function LoginContent() {
 export default function LoginPage() {
   return (
     <div
-      className="min-h-[100dvh] w-full flex items-center justify-center p-4 relative overflow-hidden"
-      style={{ background: 'var(--shell-bg)' }}
+      className="dark min-h-[100dvh] w-full flex items-center justify-center p-4 relative overflow-hidden bg-[#000008] text-slate-100"
+      style={{ background: '#000008', colorScheme: 'dark' }}
     >
-      {/* Coded Nebula background — dark mode only */}
-      <div className="hidden dark:block fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {/* Coded Nebula background — cosmic gateway atmosphere */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         {/* Original, cosmic nebula: organic paths, color variety, star clusters, filaments */}
         <svg className="absolute w-full h-full" width="100%" height="100%" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ filter: 'blur(12px) saturate(1.8)', opacity: 0.92 }}>
           <defs>
