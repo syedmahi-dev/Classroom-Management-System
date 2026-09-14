@@ -118,7 +118,7 @@ export default function PageLoader() {
             animation: 'loader-glyphPulse 2s ease-in-out infinite',
           }}
         >
-          {shortName.slice(0, 4).toUpperCase()}
+          {(shortName || 'Classroom').slice(0, 4).toUpperCase()}
         </span>
       </div>
 
@@ -181,7 +181,7 @@ export default function PageLoader() {
           letterSpacing: '0.12em',
         }}
       >
-        {shortName.toUpperCase()} PORTAL
+        {(shortName || 'Classroom').toUpperCase()} PORTAL
       </div>
 
       <style>{`
