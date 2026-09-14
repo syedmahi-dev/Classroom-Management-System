@@ -33,6 +33,7 @@ export async function GET(req: Request) {
     const skip = (page - 1) * limit
 
     const where: any = {
+      archivedAt: null, // previous semesters are archived by the semester transition
       ...(courseId ? { courseId } : {}),
     }
 

@@ -7,6 +7,7 @@ import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import { getStudentGroup } from '@/lib/routine-logic'
 import { fetchRoutineDataInternal } from '@/lib/routine-queries'
+import { getAppSettings } from '@/lib/app-settings'
 
 const querySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
     if (!parsed.success) return ERRORS.VALIDATION('Invalid query')
 
     const { page, limit, date, week } = parsed.data
-    const studentGroup = getStudentGroup(session.user.studentId)
+    const studentGroup = getStudentGroup(session.user.studentId, (await getAppSettings()).labGrouping)
     const groupFilter = studentGroup ? ['ALL', studentGroup] : ['ALL']
 
     // If a specific date or week is requested, return merged view
@@ -38,12 +39,12 @@ export async function GET(req: NextRequest) {
     const skip = (page - 1) * limit
     const [items, total] = await prisma.$transaction([
       prisma.baseRoutine.findMany({
-        where: { targetGroup: { in: groupFilter } },
+        where: { targetGroup: { in: groupFilter }, archivedAt: null },
         orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
         skip,
         take: limit,
       }),
-      prisma.baseRoutine.count({ where: { targetGroup: { in: groupFilter } } }),
+      prisma.baseRoutine.count({ where: { targetGroup: { in: groupFilter }, archivedAt: null } }),
     ])
 
     // Add status field for consistency

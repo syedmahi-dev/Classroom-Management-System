@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Settings, Palette, ShieldCheck, CalendarClock, ListChecks, ArrowRight, Loader2, AlertTriangle } from 'lucide-react'
+import { Settings, Palette, ShieldCheck, CalendarClock, ListChecks, ArrowRight, Loader2, AlertTriangle, Search } from 'lucide-react'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { AdminFormField } from '@/components/admin/AdminFormField'
 import { DAY_NAMES, type AppSettings, type DayName } from '@/lib/app-settings-defaults'
@@ -82,6 +82,29 @@ export function PlatformSettingsForm({ initialSettings }: { initialSettings: App
           <AdminFormField type="text" label="Short name" required value={settings.shortName} onChange={(v) => update('shortName', v)} placeholder="CSE-26" hint="Sidebar and loading screens (up to 20 characters)" />
           <AdminFormField type="text" label="Institution" value={settings.institutionName} onChange={(v) => update('institutionName', v)} placeholder="Your University" />
           <AdminFormField type="text" label="Logo URL" required value={settings.logoUrl} onChange={(v) => update('logoUrl', v)} placeholder="/logo.svg" hint="A file in /public (e.g. /logo.svg) or an https:// image link" />
+        </div>
+      </section>
+
+      <section className={cardClass}>
+        <SectionTitle icon={Search} title="Search engines (SEO)" description="How your portal appears in Google, Bing and link previews. Only the landing page is public; everything else stays behind sign-in." />
+        <AdminFormField type="checkbox" label="Allow search engines to list this site" checked={settings.allowIndexing} onChange={(v) => update('allowIndexing', v)} />
+        {!settings.allowIndexing && (
+          <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20">
+            <AlertTriangle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+            <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+              Search engines are asked not to list any page. Turn this on when you want the portal to be found.
+            </p>
+          </div>
+        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <AdminFormField type="text" label="Search result title" value={settings.seoTitle} onChange={(v) => update('seoTitle', v)} placeholder={settings.portalName} hint={`${settings.seoTitle.length}/60 recommended. Leave empty to use the portal name.`} />
+          <AdminFormField type="text" label="Keywords" value={settings.seoKeywords} onChange={(v) => update('seoKeywords', v)} placeholder="CSE-26, Dhaka University, class routine" hint="Comma-separated. Include your batch, department and university names." />
+        </div>
+        <AdminFormField type="textarea" rows={3} label="Search result description" value={settings.seoDescription} onChange={(v) => update('seoDescription', v)} placeholder="Class routine, announcements, exams and course files for the CSE-26 batch at Dhaka University." hint={`${settings.seoDescription.length}/160 recommended. Google shows about 155 characters.`} />
+        <AdminFormField type="text" label="Link preview image URL" value={settings.ogImageUrl} onChange={(v) => update('ogImageUrl', v)} placeholder="/og-image.png" hint="1200 × 630 image shown when the link is shared on WhatsApp, Facebook or X. Leave empty to use the logo." />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <AdminFormField type="text" label="Google Search Console verification" value={settings.googleSiteVerification} onChange={(v) => update('googleSiteVerification', v)} placeholder='<meta name="google-site-verification" ...>' hint="Search Console → Add property → URL prefix → HTML tag. Paste the code or the whole tag." />
+          <AdminFormField type="text" label="Bing Webmaster verification" value={settings.bingSiteVerification} onChange={(v) => update('bingSiteVerification', v)} placeholder='<meta name="msvalidate.01" ...>' hint="Bing Webmaster Tools → Add site → HTML meta tag. Paste the code or the whole tag." />
         </div>
       </section>
 

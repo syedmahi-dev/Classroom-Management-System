@@ -1,53 +1,26 @@
 import { MetadataRoute } from 'next'
+import { getAppSettings } from '@/lib/app-settings'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 300
+
+// Only public pages belong here: routine, announcements, etc. require sign-in, so search engines can't see them.
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (process.env.NEXTAUTH_URL || 'http://localhost:3000').replace(/\/$/, '')
+  const { allowIndexing } = await getAppSettings()
+  if (!allowIndexing) return []
 
-  // Main pages with high priority
-  const mainPages: MetadataRoute.Sitemap = [
+  return [
     {
-      url: `${baseUrl}`,
+      url: baseUrl,
       lastModified: new Date(),
-      changeFrequency: 'daily',
+      changeFrequency: 'weekly',
       priority: 1,
     },
     {
-      url: `${baseUrl}/announcements`,
+      url: `${baseUrl}/login`,
       lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/routine`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/exams`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/resources`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/study-groups`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/polls`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.6,
+      changeFrequency: 'monthly',
+      priority: 0.5,
     },
   ]
-
-  return mainPages
 }

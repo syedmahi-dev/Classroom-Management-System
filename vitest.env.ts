@@ -9,17 +9,14 @@ const dbUrl = process.env.DATABASE_URL || ''
 const testDbUrl = process.env.TEST_DATABASE_URL || ''
 
 // 1. CRITICAL PRODUCTION PROTECTION GUARD (MANDATORY per AGENTS.md)
-if (
-  dbUrl.includes('supabase.com') ||
-  dbUrl.includes('pooler.supabase.com') ||
-  testDbUrl.includes('supabase.com') ||
-  testDbUrl.includes('pooler.supabase.com')
-) {
+// Hosted databases (Neon, Supabase) are never valid test targets
+const isHostedDb = (url: string) => url.includes('neon.tech') || url.includes('supabase.com')
+if (isHostedDb(dbUrl) || isHostedDb(testDbUrl)) {
   const errorMessage = `
 🚨 🚨 🚨  SAFETY BLOCK: DESTROY PREVENTED  🚨 🚨 🚨
 ------------------------------------------------------------
 Refusing to run tests because the active database configuration
-points to a live Supabase instance:
+points to a hosted (Neon / Supabase) database:
 DATABASE_URL:      ${dbUrl.replace(/:[^:@]+@/, ':****@')}
 TEST_DATABASE_URL: ${testDbUrl.replace(/:[^:@]+@/, ':****@')}
 
@@ -29,7 +26,7 @@ To run the test suite safely, you MUST:
 ------------------------------------------------------------
 `
   console.error(errorMessage)
-  throw new Error('🚨 SAFETY: Refusing to run tests against the live Supabase database.')
+  throw new Error('🚨 SAFETY: Refusing to run tests against a hosted database.')
 }
 
 // 2. REQUIRE TEST_DATABASE_URL TO BE DEFINED FOR TEST RUNS

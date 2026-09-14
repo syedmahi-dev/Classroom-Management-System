@@ -204,22 +204,19 @@ async function autoCreateWeek(monday: Date) {
 async function recalculateWorkingWeeks() {
   const allWeeks = await prisma.routineWeek.findMany({
     orderBy: { calendarWeekStart: 'asc' },
+    select: { id: true, isSkipped: true, workingWeekNumber: true, weekType: true },
   })
 
+  // Renumber in memory, then write only the weeks that actually changed, in one transaction
+  // (was one sequential UPDATE per week of the whole semester)
   let counter = 0
+  const updates: ReturnType<typeof prisma.routineWeek.update>[] = []
   for (const week of allWeeks) {
-    if (week.isSkipped) {
-      await prisma.routineWeek.update({
-        where: { id: week.id },
-        data: { workingWeekNumber: null, weekType: null },
-      })
-    } else {
-      counter++
-      const weekType = deriveWeekType(counter)
-      await prisma.routineWeek.update({
-        where: { id: week.id },
-        data: { workingWeekNumber: counter, weekType },
-      })
+    const workingWeekNumber = week.isSkipped ? null : ++counter
+    const weekType = week.isSkipped ? null : deriveWeekType(counter)
+    if (week.workingWeekNumber !== workingWeekNumber || week.weekType !== weekType) {
+      updates.push(prisma.routineWeek.update({ where: { id: week.id }, data: { workingWeekNumber, weekType } }))
     }
   }
+  if (updates.length > 0) await prisma.$transaction(updates)
 }

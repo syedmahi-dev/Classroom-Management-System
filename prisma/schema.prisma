@@ -117,6 +117,7 @@ model AnnouncementCourse {
   course         Course       @relation(fields: [courseId], references: [id])
 
   @@id([announcementId, courseId])
+  @@index([courseId])
   @@map("announcement_courses")
 }
 
@@ -141,6 +142,8 @@ model FileUpload {
 
   @@index([courseId])
   @@index([uploadedById])
+  @@index([connectedDriveId])
+  @@index([createdAt])
   @@map("file_uploads")
 }
 
@@ -196,6 +199,7 @@ model Poll {
   createdById String
   votes       PollVote[]
 
+  @@index([createdAt])
   @@map("polls")
 }
 
@@ -228,6 +232,7 @@ model StudyGroup {
   id          String             @id @default(cuid())
   members     StudyGroupMember[]
 
+  @@index([createdAt])
   @@map("study_groups")
 }
 
@@ -240,6 +245,7 @@ model StudyGroupMember {
   user     User       @relation(fields: [userId], references: [id])
 
   @@id([groupId, userId])
+  @@index([userId])
   @@map("study_group_members")
 }
 
@@ -254,6 +260,7 @@ model Notification {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead])
+  @@index([userId, createdAt])
   @@map("notifications")
 }
 
@@ -264,6 +271,7 @@ model PushToken {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("push_tokens")
 }
 
@@ -307,6 +315,7 @@ model BaseRoutine {
   id          String            @id @default(cuid())
   overrides   RoutineOverride[]
 
+  @@index([dayOfWeek, targetGroup])
   @@map("base_routines")
 }
 
@@ -329,6 +338,8 @@ model RoutineOverride {
   weekParity    String       @default("ALL")
   baseRoutine   BaseRoutine? @relation(fields: [baseRoutineId], references: [id])
 
+  @@index([date, targetGroup])
+  @@index([baseRoutineId])
   @@map("routine_overrides")
 }
 
@@ -373,6 +384,7 @@ model SharedDriveFolder {
   addedBy       User                   @relation(fields: [addedById], references: [id])
   subfolders    SharedDriveSubfolder[]
 
+  @@index([addedById])
   @@map("shared_drive_folders")
 }
 

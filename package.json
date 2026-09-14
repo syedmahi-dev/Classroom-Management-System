@@ -18,7 +18,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "db:setup-sql": "node scripts/generate-setup-sql.mjs"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",

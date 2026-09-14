@@ -75,9 +75,15 @@ function createCacheClient(): CacheClient {
           if (keys.length > 0) await upstash.del(...keys)
         },
         keys: async (pattern) => {
-          // Upstash supports SCAN via keys()
-          const result = await upstash.keys(pattern)
-          return result as string[]
+          // SCAN in batches instead of KEYS, which blocks Redis while it walks every key
+          const found: string[] = []
+          let cursor: string | number = 0
+          do {
+            const [next, batch]: [string | number, string[]] = await upstash.scan(cursor, { match: pattern, count: 500 })
+            found.push(...batch)
+            cursor = next
+          } while (String(cursor) !== '0')
+          return found
         },
       }
     } catch (err: any) {
@@ -96,6 +102,9 @@ export const cacheClient: CacheClient =
   globalForCache.__cacheClient || (globalForCache.__cacheClient = createCacheClient())
 
 // ─── Cache Utilities ───────────────────────────────────────────────────
+
+// Per-request hit/miss logs are useful locally but just add noise and log cost in production
+const logCache = process.env.NODE_ENV === 'development' ? console.log : () => {}
 
 function safeStringify(value: any): string {
   return JSON.stringify(value, (_, v) =>
@@ -133,7 +142,7 @@ export async function cacheResponse<T>(
   try {
     const cached = await cacheClient.get(key)
     if (cached) {
-      console.log(`[Cache HIT] ${key}`)
+      logCache(`[Cache HIT] ${key}`)
       return typeof cached === 'string' ? safeParse(cached) : cached as T
     }
   } catch (err) {
@@ -141,7 +150,7 @@ export async function cacheResponse<T>(
     // Fall through to fetcher
   }
 
-  console.log(`[Cache MISS] ${key}`)
+  logCache(`[Cache MISS] ${key}`)
   const data = await fetcher()
 
   try {
@@ -159,7 +168,7 @@ export async function cacheResponse<T>(
 export async function invalidateCache(key: string): Promise<void> {
   try {
     await cacheClient.del(key)
-    console.log(`[Cache INVALIDATED] ${key}`)
+    logCache(`[Cache INVALIDATED] ${key}`)
   } catch (err) {
     console.error(`[Cache DEL error] ${key}:`, err)
   }
@@ -173,7 +182,7 @@ export async function invalidateCachePattern(pattern: string): Promise<void> {
     const keys = await cacheClient.keys(pattern)
     if (keys.length > 0) {
       await cacheClient.del(...keys)
-      console.log(`[Cache INVALIDATED] ${keys.length} keys matching "${pattern}"`)
+      logCache(`[Cache INVALIDATED] ${keys.length} keys matching "${pattern}"`)
     }
   } catch (err) {
     console.error(`[Cache PATTERN DEL error] ${pattern}:`, err)

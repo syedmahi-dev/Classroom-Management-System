@@ -226,7 +226,7 @@ export default function BootScreen({
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         background: '#060d15',
         display: 'flex',
         alignItems: 'center',

@@ -43,7 +43,7 @@ beforeAll(async () => {
   // SAFETY: Only truncate if TEST_DATABASE_URL is set AND it's NOT a production URL
   try {
     const testUrl = process.env.TEST_DATABASE_URL || '';
-    if (testUrl && !testUrl.includes('supabase.com')) {
+    if (testUrl && !testUrl.includes('supabase.com') && !testUrl.includes('neon.tech')) {
       await prisma.$executeRaw`
         TRUNCATE TABLE users, announcements, announcement_courses,
           file_uploads, exams, polls, poll_votes, study_groups, study_group_members,
@@ -63,7 +63,7 @@ afterAll(async () => {
 export const truncateDB = async (prismaInstance: any) => {
   // SAFETY: Block truncation if DATABASE_URL points to production
   const dbUrl = process.env.DATABASE_URL || '';
-  if (dbUrl.includes('supabase.com') || dbUrl.includes('pooler.supabase.com')) {
+  if (dbUrl.includes('supabase.com') || dbUrl.includes('neon.tech')) {
     throw new Error('🚨 SAFETY: Cannot truncate production database. Use TEST_DATABASE_URL.');
   }
 

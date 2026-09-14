@@ -18,6 +18,7 @@ export default async function NotificationsPage() {
   const notifications = await prisma.notification.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: 'desc' },
+    take: 100, // newest 100; the page stays fast however many notifications build up
   })
 
   const unreadCount = notifications.filter(n => !n.isRead).length

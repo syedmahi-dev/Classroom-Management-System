@@ -13,7 +13,8 @@ The whole product is **one Next.js 14 application** (App Router) deployed on Ver
   - `(admin)` holds the class representative and super admin tools.
   - `(auth)` holds the login and error pages.
 - **The API** lives in `src/app/api/v1/**`. Pages fetch data from it with SWR.
-- **Data** is stored in PostgreSQL (Supabase), accessed with Prisma (`prisma/schema.prisma`).
+- **Data** is stored in PostgreSQL (Neon), accessed with Prisma (`prisma/schema.prisma`). `src/lib/database-url.ts` adds Neon's pooling and wake-up timeout options to `DATABASE_URL`.
+- **Public pages** (landing, login, robots, sitemap) are pre-rendered and served from Vercel's CDN; signed-in pages render per request.
 - **Files** are stored in Google Drive; only their metadata is stored in the database.
 - **Platform settings** (branding, access rules, routine rules) are stored as one JSON row in the `system_configs` table. The server loads them with `getAppSettings()` in `src/lib/app-settings.ts`, and client components read them through `useAppSettings()`.
 
@@ -102,7 +103,7 @@ Results are cached per week and group (`routine:*` keys), and the cache is clear
 
 ```
 prisma/schema.prisma        Database schema (source of truth)
-supabase/setup.sql          The same schema as SQL, for the Supabase SQL Editor
+database/setup.sql          The same schema as SQL, for the Neon SQL Editor (plus security, verify and index scripts)
 src/
   app/
     page.tsx                Landing page (galaxy background, boot screen, GSAP animations)

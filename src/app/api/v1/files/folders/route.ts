@@ -33,13 +33,21 @@ export async function GET(req: NextRequest) {
     const folderList = await cacheResponse(cacheKey, async () => {
       const hiddenFilter = isAdmin ? {} : { isHidden: false }
 
-      // 1. Course folders: group files by courseId (non-null)
-      const courseFolders = await prisma.fileUpload.groupBy({
-        by: ['courseId'],
-        where: { courseId: { not: null }, ...hiddenFilter },
-        _count: { id: true },
-        _max: { createdAt: true },
-      })
+      // Course folders (files with a course) and category folders (files without one), queried in parallel
+      const [courseFolders, categoryFolders] = await Promise.all([
+        prisma.fileUpload.groupBy({
+          by: ['courseId'],
+          where: { courseId: { not: null }, ...hiddenFilter },
+          _count: { id: true },
+          _max: { createdAt: true },
+        }),
+        prisma.fileUpload.groupBy({
+          by: ['category'],
+          where: { courseId: null, ...hiddenFilter },
+          _count: { id: true },
+          _max: { createdAt: true },
+        }),
+      ])
 
       // Fetch course details for the folders that have files
       const courseIds = courseFolders
@@ -70,14 +78,6 @@ export async function GET(req: NextRequest) {
           }
         })
         .sort((a, b) => a.courseCode.localeCompare(b.courseCode))
-
-      // 2. Category folders: group files WITHOUT a courseId by category
-      const categoryFolders = await prisma.fileUpload.groupBy({
-        by: ['category'],
-        where: { courseId: null, ...hiddenFilter },
-        _count: { id: true },
-        _max: { createdAt: true },
-      })
 
       const categoryFolderList = categoryFolders
         .map((f) => ({

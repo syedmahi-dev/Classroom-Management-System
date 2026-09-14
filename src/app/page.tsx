@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, useRef } from 'react'
 import { useSession } from 'next-auth/react'
-import { GraduationCap, Calendar, Bell, FileText, Users, Zap, Shield, Smartphone, Rocket, LayoutDashboard } from 'lucide-react'
+import { GraduationCap, Calendar, Bell, FileText, Users, Zap, Shield, Smartphone, Rocket, LayoutDashboard, BookOpen } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
@@ -26,6 +26,9 @@ const BootScreen = dynamic(() => import('@/components/animations/BootScreen'), {
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
+// Setup & deployment docs (override with NEXT_PUBLIC_DOCS_URL if your fork lives elsewhere)
+const DOCS_URL = process.env.NEXT_PUBLIC_DOCS_URL || 'https://github.com/syedmahi-dev/Classroom-Management-System/tree/main/docs'
+
 // ─── Google SVG icon ──────────────────────────────────────────────────────────
 function GoogleIcon({ className = 'w-5 h-5' }: { className?: string }) {
   return (
@@ -44,6 +47,7 @@ export default function LandingPage() {
   const router = useRouter()
   const [scrolled, setScrolled] = useState(false)
   const mainRef = useRef<HTMLDivElement>(null)
+  const topSentinelRef = useRef<HTMLDivElement>(null)
   const { portalName, shortName, institutionName, logoUrl, allowedDomain, rosterOnly } = useAppSettings()
 
   // ── Boot gate: show terminal loading screen on first visit ──────────────
@@ -52,7 +56,8 @@ export default function LandingPage() {
 
   useEffect(() => {
     // Perform storage check only on client after mount
-    if (sessionStorage.getItem('classroom-booted') === '1') {
+    // Skip the typed boot sequence for returning visitors and for reduced-motion users
+    if (sessionStorage.getItem('classroom-booted') === '1' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setBooted(true)
     }
     setHasCheckedBoot(true)
@@ -72,11 +77,14 @@ export default function LandingPage() {
     }
   }
 
+  // Navbar gets its backdrop once the top 50px sentinel leaves the viewport (no per-frame scroll handler)
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50)
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+    const sentinel = topSentinelRef.current
+    if (!sentinel) return
+    const observer = new IntersectionObserver(([entry]) => setScrolled(!entry.isIntersecting))
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [booted])
 
   useGSAP(() => {
     if (!booted) return // don't animate until the landing page is visible
@@ -140,10 +148,11 @@ export default function LandingPage() {
   return (
     <div
       ref={mainRef}
-      style={{ background: '#000008', color: '#f8fafc', fontFamily: 'var(--font-sora, sans-serif)', minHeight: '100vh', overflowX: 'hidden' }}
+      style={{ background: '#000008', color: '#f8fafc', fontFamily: 'var(--font-sora, sans-serif)', minHeight: '100dvh', overflowX: 'hidden' }}
     >
       {/* 3D rotating galaxy — fixed full-viewport background */}
       <RotatingGalaxy />
+      <div ref={topSentinelRef} aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: 1, height: 50, pointerEvents: 'none' }} />
 
       {/* ── Navbar ────────────────────────────────────────── */}
       <header
@@ -186,11 +195,12 @@ export default function LandingPage() {
       </header>
 
       {/* ── Hero ─────────────────────────────────────────── */}
-      <section className="relative flex items-center justify-center min-h-screen px-4 text-center" style={{ zIndex: 1 }}>
-        <div className="max-w-3xl mx-auto">
+      <section className="relative flex items-center justify-center min-h-[100dvh] px-4 pt-24 pb-20 text-center" style={{ zIndex: 1 }}>
+        {/* pt-24 clears the fixed 64px navbar so a long portal name never slides under it */}
+        <div className="max-w-5xl mx-auto">
 
           {/* H1 */}
-          <h1 className="gsap-hero-heading font-bold leading-tight mb-6" style={{ fontSize: 'clamp(2.8rem, 7vw, 5.5rem)' }}>
+          <h1 className="gsap-hero-heading font-bold leading-tight mb-6" style={{ fontSize: 'clamp(2.5rem, 6vw, 5.5rem)', textWrap: 'balance' }}>
             <span className="block text-white">{portalName}</span>
             <span
               className="block"
@@ -201,7 +211,7 @@ export default function LandingPage() {
                 backgroundClip: 'text',
               }}
             >
-              Built for Your Class
+              Built for You
             </span>
           </h1>
 
@@ -216,7 +226,7 @@ export default function LandingPage() {
             }}
           >
             The single source of truth for every {shortName} student. Announcements, live class routines, exam tracking,
-            course resources, and push notifications — all in one place{institutionName ? `, exclusively for ${institutionName}` : ''}.
+            course resources, and push notifications, all in one place{institutionName ? `, exclusively for ${institutionName}` : ''}.
           </p>
 
           {/* CTA buttons */}
@@ -287,7 +297,7 @@ export default function LandingPage() {
                 <GraduationCap className="w-5 h-5 text-blue-400" />
               </div>
               <h3 className="font-bold text-white text-lg mb-2">Exams & Assignments</h3>
-              <p className="text-slate-400 text-sm leading-relaxed mb-4">Countdowns for every quiz, mid and final. Syllabus, venue and assignment submission links — all tracked in one place.</p>
+              <p className="text-slate-400 text-sm leading-relaxed mb-4">Countdowns for every quiz, mid and final. Syllabus, venue and assignment submission links, all tracked in one place.</p>
               <span className="text-[11px] text-slate-400 px-2 py-1 rounded-full" style={{ border: '1px solid rgba(71,85,105,0.6)', fontFamily: 'var(--font-jetbrains-mono, monospace)' }}>Countdowns · Submissions</span>
             </div>
 
@@ -317,13 +327,14 @@ export default function LandingPage() {
                 <Bell className="w-5 h-5 text-orange-400" />
               </div>
               <h3 className="font-bold text-white text-lg mb-2">Unified Broadcasts</h3>
-              <p className="text-slate-400 text-sm leading-relaxed mb-4">CR posts once. Every student sees it in the portal and gets a browser push notification — simultaneously.</p>
+              <p className="text-slate-400 text-sm leading-relaxed mb-4">CR posts once. Every student sees it in the portal and gets a browser push notification at the same time.</p>
               <span className="text-[11px] text-slate-400 px-2 py-1 rounded-full" style={{ border: '1px solid rgba(71,85,105,0.6)', fontFamily: 'var(--font-jetbrains-mono, monospace)' }}>In-App · Push</span>
             </div>
 
             {/* Card 4 — Course Resource Library (wide) */}
             <div
-              className="gsap-feature-card rounded-2xl p-7 transition-all duration-300 cursor-default md:col-span-2"
+              id="resources"
+              className="gsap-feature-card rounded-2xl p-7 transition-all duration-300 cursor-default md:col-span-2 scroll-mt-24"
               style={{ background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)' }}
               onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) => { (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(255,255,255,0.18)'; (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-2px)' }}
               onMouseLeave={(e: React.MouseEvent<HTMLDivElement>) => { (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(255,255,255,0.08)'; (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)' }}
@@ -332,7 +343,7 @@ export default function LandingPage() {
                 <FileText className="w-5 h-5 text-purple-400" />
               </div>
               <h3 className="font-bold text-white text-lg mb-2">Course Resource Library</h3>
-              <p className="text-slate-400 text-sm leading-relaxed mb-4">All PDFs, notes, and slides — organized by course. Searchable. Stored in Google Drive. No more hunting through group chats.</p>
+              <p className="text-slate-400 text-sm leading-relaxed mb-4">All PDFs, notes, and slides, organized by course. Searchable. Stored in Google Drive. No more hunting through group chats.</p>
               <span className="text-[11px] text-slate-400 px-2 py-1 rounded-full" style={{ border: '1px solid rgba(71,85,105,0.6)', fontFamily: 'var(--font-jetbrains-mono, monospace)' }}>Google Drive · Searchable</span>
             </div>
 
@@ -361,7 +372,7 @@ export default function LandingPage() {
                   { icon: <Zap className="w-5 h-5 text-yellow-400" />, title: 'Real-Time Sync', desc: 'Routine + Drive always current' },
                   { icon: <Shield className="w-5 h-5 text-cyan-400" />, title: allowedDomain || rosterOnly ? 'Restricted Access' : 'Google Sign-In', desc: allowedDomain ? `@${allowedDomain} Google OAuth` : rosterOnly ? 'Enrolled students only' : 'Secure Google OAuth' },
                   { icon: <Smartphone className="w-5 h-5 text-indigo-400" />, title: 'Installable App', desc: 'PWA with push notifications' },
-                  { icon: <Rocket className="w-5 h-5 text-green-400" />, title: 'Zero Cost', desc: 'Vercel + Supabase free tiers' },
+                  { icon: <Rocket className="w-5 h-5 text-green-400" />, title: 'Zero Cost', desc: 'Vercel + Neon free tiers' },
                 ].map((item, i) => (
                   <div key={i} className={`flex flex-col gap-2 ${i > 0 ? 'md:border-l md:border-white/5 md:pl-6' : ''}`}>
                     <div className="flex items-center gap-2">
@@ -400,7 +411,7 @@ export default function LandingPage() {
       </div>
 
       {/* ── Final CTA ─────────────────────────────────────── */}
-      <section className="relative py-24 px-4 text-center" style={{ zIndex: 1 }}>
+      <section id="about" className="relative py-24 px-4 text-center scroll-mt-16" style={{ zIndex: 1 }}>
         <div className="gsap-cta-section max-w-2xl mx-auto rounded-2xl p-12" style={{ background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)' }}>
           <h2 className="font-bold text-white mb-4" style={{ fontSize: '2.2rem' }}>
             Ready to stop missing announcements?
@@ -408,15 +419,27 @@ export default function LandingPage() {
           <p className="text-slate-400 mb-10">
             Sign in with your {allowedDomain ? `@${allowedDomain} ` : ''}Google account. Access is instant.
           </p>
-          <Link href={signInHref}>
-            <button
-              className="inline-flex items-center gap-2.5 px-9 py-4 rounded-full font-semibold text-base bg-white text-slate-950 transition-all duration-300 cursor-pointer hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none"
-              style={{ willChange: 'transform' }}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link href={signInHref}>
+              <button
+                className="inline-flex items-center gap-2.5 px-9 py-4 rounded-full font-semibold text-base bg-white text-slate-950 transition-all duration-300 cursor-pointer hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none"
+                style={{ willChange: 'transform' }}
+              >
+                <GoogleIcon className="w-5 h-5" />
+                {signInLabel}
+              </button>
+            </Link>
+            <a
+              href={DOCS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full text-base text-white font-medium transition-all duration-200 cursor-pointer hover:bg-white/8 focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none"
+              style={{ border: '1px solid rgba(255,255,255,0.2)' }}
             >
-              <GoogleIcon className="w-5 h-5" />
-              {signInLabel}
-            </button>
-          </Link>
+              <BookOpen className="w-5 h-5" aria-hidden="true" />
+              Read the Docs
+            </a>
+          </div>
           <div className="mt-6 flex items-center justify-center gap-2 text-slate-500 text-[13px]">
             <Shield className="w-4 h-4" />
             <span>{allowedDomain ? `@${allowedDomain} only` : rosterOnly ? 'Enrolled students only' : 'Google sign-in'} · No data sold · Self-hosted</span>
@@ -429,7 +452,7 @@ export default function LandingPage() {
         className="relative py-8 px-4"
         style={{ zIndex: 1, borderTop: '1px solid rgba(255,255,255,0.05)' }}
       >
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-slate-600">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-slate-500">
           <span>© {new Date().getFullYear()} {portalName}{institutionName ? ` · ${institutionName}` : ''}</span>
           <span>Built by the Class Representative · Open Source</span>
         </div>

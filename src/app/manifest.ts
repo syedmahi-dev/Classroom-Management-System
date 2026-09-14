@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getAppSettings } from '@/lib/app-settings'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const { portalName, shortName, institutionName } = await getAppSettings()

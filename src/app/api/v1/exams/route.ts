@@ -42,6 +42,8 @@ export async function GET(req: NextRequest) {
 
     const where = {
       isActive: true,
+      archivedAt: null, // hide previous semesters
+
       ...(type ? { type } : {}),
       ...(upcoming
         ? { examDate: { gte: now } }

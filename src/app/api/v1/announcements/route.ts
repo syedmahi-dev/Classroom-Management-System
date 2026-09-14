@@ -48,7 +48,8 @@ export async function GET(req: Request) {
           take: limit,
           include: {
             author: { select: { name: true, avatarUrl: true, role: true } },
-            courses: { include: { course: true } },
+            // Only the fields the announcement card renders
+            courses: { select: { course: { select: { code: true, name: true, courseType: true } } } },
           },
         }),
         prisma.announcement.count({

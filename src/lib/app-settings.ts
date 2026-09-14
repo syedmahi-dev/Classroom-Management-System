@@ -1,12 +1,14 @@
+import { cache } from 'react'
+import { revalidateTag, unstable_cache } from 'next/cache'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
-import { cacheResponse, invalidateCache, invalidateCachePattern } from '@/lib/cache'
+import { invalidateCachePattern } from '@/lib/cache'
 import { DAY_NAMES, DEFAULT_APP_SETTINGS, type AppSettings } from '@/lib/app-settings-defaults'
 
 export type { AppSettings }
 
 const CONFIG_KEY = 'appSettings'
-const CACHE_KEY = 'app:settings'
+const SETTINGS_TAG = 'app-settings'
 
 function isTimeZone(tz: string) {
   try {
@@ -17,14 +19,19 @@ function isTimeZone(tz: string) {
   }
 }
 
+// A path on this site (/logo.svg) or an absolute https:// URL; blocks javascript: and protocol-relative URLs
+const isSitePathOrHttps = (v: string) => (v.startsWith('/') && !v.startsWith('//')) || v.startsWith('https://')
+
+// Accepts the bare code or the whole <meta name="..." content="CODE" /> tag the search engine shows
+const verificationCode = z.string().trim().max(300)
+  .transform((v) => v.match(/content=["']([^"']+)["']/)?.[1] ?? v)
+  .pipe(z.string().regex(/^[A-Za-z0-9_-]*$/, 'Paste the verification code or the whole <meta> tag'))
+
 export const appSettingsSchema = z.object({
   portalName: z.string().trim().min(1).max(60),
   shortName: z.string().trim().min(1).max(20),
   institutionName: z.string().trim().max(120),
-  logoUrl: z.string().trim().max(500).refine(
-    (v) => (v.startsWith('/') && !v.startsWith('//')) || v.startsWith('https://'),
-    'Logo URL must be a site path (/logo.svg) or an https:// URL',
-  ),
+  logoUrl: z.string().trim().max(500).refine(isSitePathOrHttps, 'Logo URL must be a site path (/logo.svg) or an https:// URL'),
   allowedDomain: z.string().trim().toLowerCase().transform((v) => v.replace(/^@/, ''))
     .pipe(z.string().max(100).regex(/^$|^[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'Enter a domain like school.edu, or leave it empty')),
   rosterOnly: z.boolean(),
@@ -34,6 +41,13 @@ export const appSettingsSchema = z.object({
   labGrouping: z.enum(['STUDENT_ID_PARITY', 'NONE']),
   weekRotation: z.enum(['ALTERNATING', 'NONE']),
   timeZone: z.string().refine(isTimeZone, 'Unknown time zone'),
+  allowIndexing: z.boolean(),
+  seoTitle: z.string().trim().max(70),
+  seoDescription: z.string().trim().max(300),
+  seoKeywords: z.string().trim().max(300),
+  ogImageUrl: z.string().trim().max(500).refine((v) => v === '' || isSitePathOrHttps(v), 'Preview image must be a site path or an https:// URL'),
+  googleSiteVerification: verificationCode,
+  bingSiteVerification: verificationCode,
   setupComplete: z.boolean(),
 })
 
@@ -51,15 +65,22 @@ async function readStored(): Promise<AppSettings> {
  * Platform settings managed from the super admin panel.
  * Falls back to defaults when the database is unreachable so public pages still render.
  */
-export async function getAppSettings(): Promise<AppSettings> {
+const readStoredCached = unstable_cache(readStored, [SETTINGS_TAG], { tags: [SETTINGS_TAG], revalidate: 300 })
+
+async function loadAppSettings(): Promise<AppSettings> {
   try {
-    // ponytail: without Upstash the cache is per-instance memory, so other instances can lag up to 60s after a save
-    return await cacheResponse(CACHE_KEY, readStored, 60)
+    // Next's data cache is shared by every Vercel instance, so pre-rendered pages don't wake the database;
+    // saveAppSettings() clears it instantly via the tag, and it refreshes on its own every 5 minutes
+    return await readStoredCached()
   } catch (err) {
     console.error('[AppSettings] Falling back to defaults:', err)
     return defaults()
   }
 }
+
+// The layout, metadata, page and API routes all ask for settings; React's cache() makes that one lookup per request.
+// cache() only exists in Next's server React build, so fall back to a plain call elsewhere (e.g. unit tests).
+export const getAppSettings = typeof cache === 'function' ? cache(loadAppSettings) : loadAppSettings
 
 export async function saveAppSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
   const next = appSettingsSchema.parse({ ...(await readStored()), ...patch })
@@ -69,7 +90,7 @@ export async function saveAppSettings(patch: Partial<AppSettings>): Promise<AppS
     update: { value },
     create: { key: CONFIG_KEY, value },
   })
-  await invalidateCache(CACHE_KEY)
+  revalidateTag(SETTINGS_TAG)
   await invalidateCachePattern('routine:*')
   return next
 }

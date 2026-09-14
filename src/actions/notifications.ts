@@ -50,18 +50,3 @@ export async function clearAllNotifications() {
     console.error('Failed to clear all notifications:', error)
   }
 }
-
-export async function getUnreadCount() {
-  const session = await auth()
-  const user = session?.user
-  if (!user) return 0
-
-  try {
-    return await prisma.notification.count({
-      where: { userId: user.id, isRead: false },
-    })
-  } catch (error) {
-    console.error('Failed to get unread count:', error)
-    return 0
-  }
-}

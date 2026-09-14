@@ -112,6 +112,7 @@ export async function fetchRoutineDataInternal(
         where: {
           dayOfWeek: { in: days },
           targetGroup: { in: groupFilter },
+          archivedAt: null, // previous semesters are archived by the semester transition
         },
         orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
       }),
@@ -119,6 +120,7 @@ export async function fetchRoutineDataInternal(
         where: {
           date: { gte: startDate, lte: endDate },
           targetGroup: { in: groupFilter },
+          archivedAt: null,
         },
         include: {
           baseRoutine: { select: { id: true, courseCode: true, courseName: true } },

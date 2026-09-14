@@ -14,7 +14,7 @@ export interface NotifyAllOptions {
  * a push notification via FCM.  Always call non-blocking (fire & forget).
  *
  * @example
- * notifyAll({ title: 'New Exam', body: 'IPE-4501 — 5 May 2026', link: '/exams' })
+ * notifyAll({ title: 'New Exam', body: 'CSE-4501 — 5 May 2026', link: '/exams' })
  *   .catch(err => console.error('[notifyAll]', err))
  */
 export async function notifyAll({ title, body, link, targetUserIds }: NotifyAllOptions) {

@@ -25,14 +25,14 @@ export function JsonLd({ data }: JsonLdProps) {
  * Organization schema for the portal
  * Helps search engines understand the organization
  */
-export function organizationSchema({ portalName, institutionName, logoUrl }: AppSettings, siteUrl: string) {
+export function organizationSchema({ portalName, institutionName, logoUrl, seoDescription }: AppSettings, siteUrl: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: portalName,
     url: siteUrl,
     logo: new URL(logoUrl, siteUrl).toString(),
-    description: `Centralized academic management portal${institutionName ? ` for ${institutionName}` : ''}`,
+    description: seoDescription || `Centralized academic management portal${institutionName ? ` for ${institutionName}` : ''}`,
   }
 }
 

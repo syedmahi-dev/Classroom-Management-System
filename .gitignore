@@ -1,4 +1,4 @@
-﻿# Dependencies
+# Dependencies
 node_modules/
 .pnp
 .pnp.js
@@ -9,10 +9,26 @@ out/
 build/
 dist/
 
-# Environment files
+# PWA Service Worker generated build output
+public/sw.js
+public/sw.js.map
+public/workbox-*.js
+public/workbox-*.js.map
+public/worker-*.js
+public/worker-*.js.map
+public/swe-worker-*.js
+public/swe-worker-*.js.map
+
+# Environment files & local secrets
 .env
+.env.*
 .env*.local
 !.env.example
+
+# Local SQLite / Dev DB
+*.sqlite
+*.sqlite3
+*.db
 
 # Vercel
 .vercel

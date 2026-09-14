@@ -3,7 +3,7 @@
 ## Requirements
 
 - Node.js 20+
-- A PostgreSQL database: a free Supabase project, or Postgres running locally (e.g. `docker run -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16`)
+- A PostgreSQL database: a **Neon development branch** (Neon Console → Branches → Create branch, so you never touch production data), or Postgres running locally (e.g. `docker run -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16`)
 - A Google OAuth client with `http://localhost:3000` as an authorized origin and `http://localhost:3000/api/auth/callback/google` as a redirect URI
 
 ## Setup
@@ -21,7 +21,7 @@ For local Postgres, both database URLs can be the same, e.g. `postgresql://postg
 Create the tables:
 
 ```bash
-npx prisma db push      # or run supabase/setup.sql in your database
+psql "$DIRECT_URL" -f database/setup.sql   # or: npx prisma db push (no lockdown)
 npm run db:seed         # optional sample data
 ```
 
@@ -47,7 +47,7 @@ Open http://localhost:3000 and sign in with the `SUPER_ADMIN_EMAIL` Google accou
 
 ## Tests
 
-The Vitest setup refuses to run unless `TEST_DATABASE_URL` is set, and it refuses any Supabase URL, so tests can never wipe a real database. Point it at a **disposable local** database:
+The Vitest setup refuses to run unless `TEST_DATABASE_URL` is set, and it refuses any hosted Neon or Supabase URL, so tests can never wipe a real database. Point it at a **disposable local** database:
 
 ```bash
 # macOS / Linux

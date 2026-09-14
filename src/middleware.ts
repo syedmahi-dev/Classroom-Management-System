@@ -9,6 +9,8 @@ export async function middleware(req: NextRequest) {
     pathname === '/' ||
     pathname === '/login' ||
     pathname === '/manifest.webmanifest' ||
+    pathname === '/robots.txt' ||
+    pathname === '/sitemap.xml' ||
     pathname.startsWith('/auth') ||
     pathname.startsWith('/api/v1/health') ||
     pathname.startsWith('/api/auth') ||

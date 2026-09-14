@@ -18,6 +18,14 @@ export type AppSettings = {
   labGrouping: 'STUDENT_ID_PARITY' | 'NONE'
   weekRotation: 'ALTERNATING' | 'NONE'
   timeZone: string
+  // SEO
+  allowIndexing: boolean
+  seoTitle: string
+  seoDescription: string
+  seoKeywords: string
+  ogImageUrl: string
+  googleSiteVerification: string
+  bingSiteVerification: string
   // Onboarding
   setupComplete: boolean
 }
@@ -34,5 +42,12 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   labGrouping: 'STUDENT_ID_PARITY',
   weekRotation: 'ALTERNATING',
   timeZone: 'UTC',
+  allowIndexing: true,
+  seoTitle: '',
+  seoDescription: '',
+  seoKeywords: '',
+  ogImageUrl: '',
+  googleSiteVerification: '',
+  bingSiteVerification: '',
   setupComplete: false,
 }

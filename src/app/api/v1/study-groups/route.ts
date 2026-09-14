@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
 
     const cacheKey = `study-groups:${userId}:p${page}:l${limit}:tg${targetGroup || 'ALL'}`
     const result = await cacheResponse(cacheKey, async () => {
-      const where: any = targetGroup ? { targetGroup } : {}
+      const where: any = { archivedAt: null, ...(targetGroup ? { targetGroup } : {}) }
 
       const [items, total] = await prisma.$transaction([
         prisma.studyGroup.findMany({

@@ -10,6 +10,9 @@ const withPWA = withPWAInit({
   customWorkerDir: "worker",
   workboxOptions: {
     disableDevLogs: true,
+    cleanupOutdatedCaches: true,
+    clientsClaim: true,
+    skipWaiting: true,
     runtimeCaching: [
       {
         // Critical APIs: NetworkFirst with 3s timeout
@@ -85,7 +88,48 @@ const nextConfig = {
         ],
       },
 
-      // ── 3. HTML Pages → Validate freshness (304 Not Modified) ─────────
+      // ── 3. Service Worker & Manifests: Never cache so updates take effect instantly ──
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'Cache-Control', value: 'no-cache, no-store, max-age=0, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
+      {
+        source: '/firebase-messaging-sw.js',
+        headers: [
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'Cache-Control', value: 'no-cache, no-store, max-age=0, must-revalidate' },
+        ],
+      },
+      {
+        source: '/worker-:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, max-age=0, must-revalidate' },
+        ],
+      },
+      {
+        source: '/swe-worker-:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, max-age=0, must-revalidate' },
+        ],
+      },
+      {
+        source: '/manifest.webmanifest',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+        ],
+      },
+      {
+        source: '/manifest.json',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+        ],
+      },
+
+      // ── 4. HTML Pages → Validate freshness (304 Not Modified) ─────────
       {
         source: '/((?!_next|api).*)',
         headers: [

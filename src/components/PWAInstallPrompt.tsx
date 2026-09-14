@@ -1,11 +1,13 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 import { Share, PlusSquare, X, Download } from 'lucide-react'
 import { useAppSettings } from '@/components/providers/AppSettingsProvider'
 
 export default function PWAInstallPrompt() {
   const { shortName } = useAppSettings()
+  const pathname = usePathname()
   const [isIOS, setIsIOS] = useState(false)
   const [isStandalone, setIsStandalone] = useState(false)
   const [isDismissed, setIsDismissed] = useState(false)
@@ -58,7 +60,9 @@ export default function PWAInstallPrompt() {
     }
   }, [])
 
-  if (isStandalone || isDismissed) {
+  // Only offer install inside the app, never over the landing / sign-in screens and their primary buttons
+  const isPublicPage = pathname === '/' || pathname === '/login' || pathname.startsWith('/auth')
+  if (isStandalone || isDismissed || isPublicPage) {
     return null
   }
 
@@ -96,7 +100,7 @@ export default function PWAInstallPrompt() {
     <div className="fixed bottom-6 left-4 right-4 z-50 animate-in slide-in-from-bottom-8 duration-500 max-w-md mx-auto">
       <div className="glass-dark bg-slate-900/90 dark:bg-slate-950/90 backdrop-blur-xl border border-slate-700/50 p-5 rounded-2xl shadow-2xl flex items-start gap-4 text-slate-100 ring-1 ring-white/10">
         <div className="flex-1 space-y-2">
-          <h3 className="font-semibold text-white text-lg tracking-tight">Install {shortName}</h3>
+          <h3 className="font-semibold text-white text-lg tracking-tight">Install {shortName || 'Classroom Portal'}</h3>
           <p className="text-sm text-slate-300 leading-relaxed">
             Install this application on your home screen for quick and easy access.
           </p>

@@ -16,8 +16,9 @@ import { JsonLd, organizationSchema, websiteSchema } from '@/components/seo/Json
 import { getAppSettings } from '@/lib/app-settings'
 import './globals.css'
 
-// Branding and access rules live in the database (Platform Setup), so render per request
-export const dynamic = 'force-dynamic'
+// Public pages (landing, login) are pre-rendered and served from the CDN. They refresh every 5 minutes,
+// or immediately when Platform Setup is saved. Signed-in pages stay dynamic through their own layouts.
+export const revalidate = 300
 
 const siteUrl = (process.env.NEXTAUTH_URL || 'http://localhost:3000').replace(/\/$/, '')
 
@@ -31,18 +32,32 @@ export const viewport: Viewport = {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { portalName, shortName, institutionName, logoUrl } = await getAppSettings()
-  const description = `${portalName}${institutionName ? ` for ${institutionName}` : ''}: class routine, announcements, exam tracker, course resources and polls in one place.`
+  const settings = await getAppSettings()
+  const { portalName, shortName, institutionName, logoUrl } = settings
+  const title = settings.seoTitle || portalName
+  const description = settings.seoDescription
+    || `${portalName}${institutionName ? ` for ${institutionName}` : ''}: class routine, announcements, exam tracker, course resources and polls in one place.`
+  const previewImage = settings.ogImageUrl || logoUrl
+  const keywords = settings.seoKeywords
+    ? settings.seoKeywords.split(',').map((k) => k.trim()).filter(Boolean)
+    : ['class portal', 'academic management', 'student portal', 'classroom management', 'class routine']
 
   return {
     metadataBase: new URL(siteUrl),
     title: {
-      default: portalName,
+      default: title,
       template: `%s | ${portalName}`,
     },
     description,
-    keywords: ['class portal', 'academic management', 'student portal', 'classroom management', 'class routine'],
+    keywords,
     applicationName: portalName,
+    alternates: {
+      canonical: '/',
+    },
+    verification: {
+      google: settings.googleSiteVerification || undefined,
+      other: settings.bingSiteVerification ? { 'msvalidate.01': settings.bingSiteVerification } : undefined,
+    },
     icons: {
       icon: logoUrl,
       shortcut: logoUrl,
@@ -57,27 +72,29 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       url: siteUrl,
       siteName: portalName,
-      title: portalName,
+      title,
       description,
-      images: [{ url: logoUrl, alt: portalName }],
+      images: [{ url: previewImage, alt: portalName }],
     },
     twitter: {
-      card: 'summary',
-      title: portalName,
+      card: settings.ogImageUrl ? 'summary_large_image' : 'summary',
+      title,
       description,
-      images: [logoUrl],
+      images: [previewImage],
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        'max-video-preview': -1,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-      },
-    },
+    robots: settings.allowIndexing
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            'max-video-preview': -1,
+            'max-image-preview': 'large',
+            'max-snippet': -1,
+          },
+        }
+      : { index: false, follow: false },
     formatDetection: {
       telephone: false,
     },
@@ -120,9 +137,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {/* SEO: Structured Data for Organization */}
           <JsonLd data={organizationSchema(settings, siteUrl)} />
           <JsonLd data={websiteSchema(settings, siteUrl)} />
-
-          {/* SEO: Canonical URL */}
-          <link rel="canonical" href={siteUrl} />
 
           {/* SEO: Preconnect to external services */}
           <link rel="preconnect" href="https://fonts.googleapis.com" />

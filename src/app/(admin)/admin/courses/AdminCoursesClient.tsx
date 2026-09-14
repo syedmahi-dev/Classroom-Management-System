@@ -205,7 +205,7 @@ export function AdminCoursesClient() {
       >
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-4">
-            <AdminFormField type="text" label="Course Code" value={code} onChange={setCode} placeholder="IPE 101" required />
+            <AdminFormField type="text" label="Course Code" value={code} onChange={setCode} placeholder="CSE 101" required />
             <AdminFormField type="number" label="Credit Hours" value={creditHours} onChange={setCreditHours} placeholder="3.0" required />
           </div>
           <AdminFormField type="text" label="Course Name" value={name} onChange={setName} placeholder="Intro to Everything" required />
