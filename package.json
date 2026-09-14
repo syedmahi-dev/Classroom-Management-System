@@ -2,6 +2,7 @@
   "name": "classroom-management-system",
   "version": "0.1.0",
   "private": true,
+  "description": "An open-source class portal for university batches and CRs featuring live routines, announcements, exams, Drive resources, polls, and PWA.",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
