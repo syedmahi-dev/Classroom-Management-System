@@ -12,7 +12,7 @@ import { toast } from 'sonner'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { useAppSettings } from '@/components/providers/AppSettingsProvider'
-import { SyedSystemsFooter } from '@/components/layout/SyedSystemsFooter'
+import { OpenSourceFooter } from '@/components/layout/OpenSourceFooter'
 
 gsap.registerPlugin(useGSAP)
 
@@ -337,7 +337,7 @@ function LoginContent() {
           <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
             © {new Date().getFullYear()} {institutionName || portalName}
           </p>
-          <SyedSystemsFooter className="!py-2" />
+          <OpenSourceFooter className="!py-2" />
         </div>
       </div>
     </>

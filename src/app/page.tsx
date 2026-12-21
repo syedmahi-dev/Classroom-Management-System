@@ -11,7 +11,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import dynamic from 'next/dynamic'
 import { useAppSettings } from '@/components/providers/AppSettingsProvider'
-import { SyedSystemsFooter } from '@/components/layout/SyedSystemsFooter'
+import { OpenSourceFooter } from '@/components/layout/OpenSourceFooter'
 
 // ── Dynamic imports: defer heavy components to improve FCP ──────────────────
 // RotatingGalaxy pulls Three.js (~600KB); loading it lazily prevents blocking
@@ -456,7 +456,7 @@ export default function LandingPage() {
           <span>© {new Date().getFullYear()} {portalName}{institutionName ? ` · ${institutionName}` : ''}</span>
           <span>Built by the Class Representative · Open Source</span>
         </div>
-        <SyedSystemsFooter className="mt-4" />
+        <OpenSourceFooter className="mt-4" />
       </footer>
     </div>
   )

@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 import Link from 'next/link'
 import { AlertTriangle, XCircle } from 'lucide-react'
 import { getAppSettings } from '@/lib/app-settings'
-import { SyedSystemsFooter } from '@/components/layout/SyedSystemsFooter'
+import { OpenSourceFooter } from '@/components/layout/OpenSourceFooter'
 
 export const metadata = {
   title: 'Sign-in problem',
@@ -119,7 +119,7 @@ export default async function AuthErrorPage({ searchParams }: Props) {
             )}
           </div>
         </div>
-        <SyedSystemsFooter className="mt-4" />
+        <OpenSourceFooter className="mt-4" />
       </div>
     </div>
   )
